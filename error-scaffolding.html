@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>華語偏誤診斷與鷹架式回饋生成器</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1e3a8a;
+      --primary-soft: #eff6ff;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --border: #d8dee9;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #0f766e 100%);
+      color: #fff;
+      padding: 22px 28px;
+    }
+
+    header h1 { margin: 0 0 6px; font-size: 1.45rem; }
+    header p { margin: 0; font-size: 0.92rem; opacity: 0.92; }
+
+    .container {
+      max-width: 1180px;
+      margin: 22px auto 48px;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      margin-bottom: 16px;
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      border-left: 4px solid var(--primary);
+      padding-left: 10px;
+    }
+
+    .form-group { margin-bottom: 12px; }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #374151;
+    }
+
+    input[type="text"], select, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea { min-height: 82px; resize: vertical; }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      border: 1px solid #bfdbfe;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip:hover { background: var(--primary); color: #fff; }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    button.btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 15px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+
+    .box-warn {
+      background: var(--warn-soft);
+      border-left: 4px solid var(--warn);
+      padding: 12px 14px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 12px;
+      font-size: 0.92rem;
+    }
+
+    .box-ok {
+      background: var(--accent-soft);
+      border-left: 4px solid var(--accent);
+      padding: 12px 14px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 12px;
+      font-size: 0.92rem;
+    }
+
+    .prompt-box {
+      width: 100%;
+      min-height: 190px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      border: none;
+      resize: vertical;
+    }
+
+    .status {
+      font-size: 0.84rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin-top: 6px;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>華語偏誤診斷與鷹架式回饋生成器</h1>
+    <p>將學生造句／作業偏誤轉化為「低術語、高引導」的課堂提問鷹架、修正參考與 LLM 深度診斷 Prompt</p>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <h2>1. 輸入學生偏誤語料</h2>
+
+      <div class="preset-row">
+        <button type="button" class="chip" onclick="loadSample('我昨天去學校了買書。', '時間／動量詞位置偏誤', '我昨天去學校買了一本書。')">時間／動量詞位置</button>
+        <button type="button" class="chip" onclick="loadSample('我很喜歡看電影，可是我沒有時間去。', '連詞搭配／語意連貫偏誤', '我很喜歡看電影，可是今天沒空去。')">連詞與口語搭配</button>
+        <button type="button" class="chip" onclick="loadSample('他很喜歡喝茶非常。', '程度副詞位置偏誤', '他非常喜歡喝茶。')">程度副詞位置</button>
+      </div>
+
+      <div class="form-group">
+        <label for="studentSentence">學生偏誤句子</label>
+        <textarea id="studentSentence">我昨天去學校了買書。</textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="errorCategory">初步偏誤類型判斷</label>
+        <select id="errorCategory">
+          <option value="時間／動量詞位置偏誤" selected>時間／動量詞位置偏誤</option>
+          <option value="程度副詞／否定詞位置偏誤">程度副詞／否定詞位置偏誤</option>
+          <option value="連詞搭配／語意連貫偏誤">連詞搭配／語意連貫偏誤</option>
+          <option value="量詞／詞彙搭配偏誤">量詞／詞彙搭配偏誤</option>
+          <option value="其他語法或語用偏誤">其他語法或語用偏誤</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="suggestedFix">教師預期修正句（可依課堂狀況調整）</label>
+        <input type="text" id="suggestedFix" value="我昨天去學校買了一本書。" />
+      </div>
+
+      <div class="form-group">
+        <label for="studentLevel">學生程度</label>
+        <select id="studentLevel">
+          <option value="初級（A1–A2）" selected>初級（A1–A2）</option>
+          <option value="中級（B1）">中級（B1）</option>
+        </select>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" onclick="analyzeError()">產生鷹架回饋</button>
+      </div>
+    </section>
+
+    <div>
+      <section class="panel">
+        <h2>2. 課堂引導鷹架與修正對照</h2>
+        <div id="scaffoldingOut"></div>
+      </section>
+
+      <section class="panel">
+        <h2>3. 一鍵複製 LLM 偏誤分析提示詞</h2>
+        <textarea id="llmPromptOut" class="prompt-box" readonly></textarea>
+        <div class="btn-row">
+          <button type="button" class="btn btn-accent" onclick="copyPrompt()">複製提示詞</button>
+        </div>
+        <div id="statusMsg" class="status"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const SCAFFOLD_TEMPLATES = {
+      "時間／動量詞位置偏誤": {
+        prompt: "先請學生圈出句子裡的「動作」與「數量／時間」，再問：「『了』是放在『去學校』後面，還是放在『買書』後面？買了幾本書？」",
+        avoid: "避免直接丟出艱深的語法術語，改用「先做什麼、買了什麼、幾本」引導學生自己重組。"
+      },
+      "程度副詞／否定詞位置偏誤": {
+        prompt: "先請學生比對「很喜歡」和「非常」的位置，問：「在中文裡，『非常』通常放在形容詞或心理動詞的前面還是後面？」",
+        avoid: "避免只說「錯了，語序不對」，改用正反例句讓學生自己察覺位置差異。"
+      },
+      "連詞搭配／語意連貫偏誤": {
+        prompt: "先肯定學生的核心意思，再問：「前面說『喜歡』，後面說『沒有時間』，這兩個想法是不是不一樣？我們可以用什麼詞連接？」",
+        avoid: "先肯定溝通意圖，再協助調整連接詞與口語自然度。"
+      },
+      "量詞／詞彙搭配偏誤": {
+        prompt: "先指著物品問：「這是什麼？這個東西在中文裡通常用哪一個量詞或詞彙搭配？」",
+        avoid: "先確認學生想表達的實物或概念，再提供合適的搭配詞組。"
+      },
+      "其他語法或語用偏誤": {
+        prompt: "先用簡短中文複述學生的意思，再問：「在這個情境下，我們可以怎麼說得更自然？」",
+        avoid: "避免一次糾正太多細節，聚焦在最影響理解的一處。"
+      }
+    };
+
+    function loadSample(sent, cat, fix) {
+      document.getElementById("studentSentence").value = sent;
+      document.getElementById("errorCategory").value = cat;
+      document.getElementById("suggestedFix").value = fix;
+      analyzeError();
+    }
+
+    function analyzeError() {
+      const sent = document.getElementById("studentSentence").value.trim() || "[未輸入句子]";
+      const cat = document.getElementById("errorCategory").value;
+      const fix = document.getElementById("suggestedFix").value.trim() || "[未填寫修正句]";
+      const level = document.getElementById("studentLevel").value;
+      const tpl = SCAFFOLD_TEMPLATES[cat] || SCAFFOLD_TEMPLATES["其他語法或語用偏誤"];
+
+      document.getElementById("scaffoldingOut").innerHTML = `
+        <div class="box-warn">
+          <div><strong>學生原句：</strong>${sent}</div>
+          <div><strong>偏誤歸類：</strong>${cat}（${level}）</div>
+          <div style="margin-top:6px;"><strong>教師引導問句：</strong>${tpl.prompt}</div>
+        </div>
+        <div class="box-ok">
+          <div><strong>建議修正參考：</strong>${fix}</div>
+          <div style="margin-top:4px; font-size:0.86rem;"><strong>回饋提醒：</strong>${tpl.avoid}</div>
+        </div>
+      `;
+
+      document.getElementById("llmPromptOut").value =
+`你是一位經驗豐富的對外華語教師，學習者程度為「${level}」。
+學生寫出／說出：「${sent}」
+初步偏誤類型：「${cat}」，參考修正句：「${fix}」。
+
+請幫我產出：
+1. 用「${level}」學生能聽懂的簡單中文，設計 2 個逐步引導的提問（不要直接講深奧語法名詞）。
+2. 提供 2 句符合該程度的自然對比例句。
+3. 提醒教師在課堂上容易忽略的教學盲點。`;
+    }
+
+    function copyPrompt() {
+      const el = document.getElementById("llmPromptOut");
+      el.select();
+      navigator.clipboard.writeText(el.value).then(() => {
+        document.getElementById("statusMsg").textContent = "已複製 LLM 偏誤分析提示詞！";
+      }).catch(() => {
+        document.execCommand("copy");
+        document.getElementById("statusMsg").textContent = "已複製 LLM 偏誤分析提示詞！";
+      });
+    }
+
+    analyzeError();
+  </script>
+</body>
+</html>

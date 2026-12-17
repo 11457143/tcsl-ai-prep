@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>華語教材與國教院語料庫比對工作站</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --border: #e5e7eb;
+      --hit-bg: #dcfce7;
+      --hit-text: #166534;
+      --miss-bg: #fef3c7;
+      --miss-text: #92400e;
+      --tag-bg: #eff6ff;
+      --tag-text: #1e40af;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+      color: #fff;
+      padding: 20px 28px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.35rem;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 0.92rem;
+      opacity: 0.92;
+    }
+
+    .container {
+      max-width: 1160px;
+      margin: 22px auto;
+      padding: 0 18px 40px;
+      display: grid;
+      grid-template-columns: 1fr 1.15fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      border-left: 4px solid var(--primary);
+      padding-left: 10px;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin: 12px 0 6px;
+    }
+
+    select, textarea, input[type="file"] {
+      width: 100%;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 140px;
+      resize: vertical;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #1f2937;
+    }
+
+    .btn-secondary:hover {
+      background: #d1d5db;
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-pill {
+      background: var(--tag-bg);
+      color: var(--tag-text);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .word-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .word-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      border: 1px solid transparent;
+    }
+
+    .word-hit {
+      background: var(--hit-bg);
+      color: var(--hit-text);
+      border-color: #86efac;
+    }
+
+    .word-miss {
+      background: var(--miss-bg);
+      color: var(--miss-text);
+      border-color: #fcd34d;
+    }
+
+    .word-chip a {
+      color: inherit;
+      font-size: 0.78rem;
+      text-decoration: underline;
+      font-weight: 700;
+    }
+
+    .helper-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .external-links {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+      font-size: 0.88rem;
+    }
+
+    .external-links a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .external-links a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>華語教材詞彙比對與國教院語料庫連結工具</h1>
+    <p>支援教材課次詞彙比對、自訂／JSON 詞表匯入，並一鍵跳轉《國教院》華語文語料庫與 TBCL 查詢</p>
+  </header>
+
+  <main class="container">
+    <!-- 左側：輸入與教材設定 -->
+    <section class="card">
+      <h2>1. 選擇教材範圍與輸入文本</h2>
+
+      <label for="lessonSelect">比對基準（《當代中文課程》第一冊範例詞庫）</label>
+      <select id="lessonSelect">
+        <option value="up_to_1">累積至 第 1 課（歡迎你來台灣！）</option>
+        <option value="up_to_2">累積至 第 2 課（我的家人）</option>
+        <option value="up_to_3">累積至 第 3 課（週末做什麼?）</option>
+        <option value="up_to_4" selected>累積至 第 4 課（請問一共多少錢?）</option>
+        <option value="up_to_5">累積至 第 5 課（牛肉麵真好吃）</option>
+        <option value="up_to_6">累積至 第 6 課（他們學校在山上）</option>
+        <option value="up_to_7">累積至 第 7 課（早上九點去KTV）</option>
+        <option value="up_to_8">累積至 第 8 課（坐火車去台南）</option>
+        <option value="all_1_8">全部 第 1～8 課生詞總表</option>
+      </select>
+
+      <label for="jsonUpload">或匯入自訂教材 JSON（支援含「生詞」陣列的物件或陣列）</label>
+      <input type="file" id="jsonUpload" accept=".json,application/json" />
+
+      <label for="inputText">貼上欲檢測的對話、題幹或選項文本</label>
+      <textarea id="inputText" placeholder="例如：A：請問這支新手機多少錢？&#10;B：一支一萬五千塊，可是有點貴。">A：請問這支新手機多少錢？
+B：這支手機很漂亮，可是太貴了，我喜歡喝烏龍茶。</textarea>
+
+      <div class="btn-row">
+        <button class="btn-primary" id="analyzeBtn">開始比對詞彙</button>
+        <button class="btn-secondary" id="clearBtn">清空文本</button>
+      </div>
+
+      <div class="external-links">
+        <strong>官方查詢與語料庫入口：</strong><br />
+        • <a href="https://coct.naer.edu.tw/" target="_blank" rel="noopener noreferrer">《國教院》華語文語料庫 2024（含新版 TBCL 華語文詞表）</a><br />
+        • 每個詞彙旁皆附有「查國教院」快速連結，可開新分頁前往語料庫核對分級與用法。
+      </div>
+    </section>
+
+    <!-- 右側：比對結果 -->
+    <section class="card">
+      <h2>2. 比對結果（綠色＝教材詞庫內｜黃色＝未收錄／疑似超綱）</h2>
+
+      <div class="stats" id="statsBar">
+        <span class="stat-pill">基準詞彙數：0</span>
+        <span class="stat-pill">已收錄：0</span>
+        <span class="stat-pill">未收錄／待確認：0</span>
+      </div>
+
+      <div id="resultContainer" class="word-list"></div>
+
+      <p class="helper-note">
+        ※ 說明：本工具採正向最長詞彙匹配（Maximum Matching）搭配教材詞庫切詞；若出現單字或未收錄詞彙，建議點擊「查國教院」至《國教院》華語文語料庫（TBCL）做最終分級確認。
+      </p>
+    </section>
+  </main>
+
+  <script>
+    // 內建《當代中文課程》第一冊第 1～8 課範例詞彙資料（可改由上方 JSON 檔匯入擴充）
+    const DANGDAI_LESSONS = [
+      {
+        課: "第 1 課",
+        詞彙: ["請問","你","是","小姐","是的","謝謝","來","接","我們","不客氣","我","這","先生","你好","姓","叫","你們","歡迎","台灣","請","喝","茶","很","好喝","什麼","烏龍茶","人","喜歡","呢","對不起","哪","國","美國","要","不要","咖啡","不"]
+      },
+      {
+        課: "第 2 課",
+        詞彙: ["家","請進","漂亮","房子","請坐","照片","都","照相","張","好看","誰","姐姐","妹妹","爸爸","媽媽","伯母","您好","名字","書","哥哥","老師","看書","幾","個","兄弟姐妹","五"]
+      },
+      {
+        課: "第 3 課",
+        詞彙: ["聽","音樂","運動","打","網球","做","棒球","和","游泳","常","籃球","也","踢","足球","覺得","好玩","明天","週末","早上","怎麼樣","好啊","今天","晚上","看","電影","好不好","想","還是","吧","可以","學","中文","一起","吃","晚飯","越南菜"]
+      },
+      {
+        課: "第 4 課",
+        詞彙: ["老闆","買","熱","包子","大","中","小","幫","微波","好的","外帶","內用","一共","多少","錢","塊","百","支","新","手機","舊","種","能","照相","上網","那","貴","賣","便宜","萬","千","多"]
+      },
+      {
+        課: "第 5 課",
+        詞彙: ["不少","有名","小吃","牛肉麵","小籠包","臭豆腐","最","牛肉","湯","這麼","家","店","一定","點","碗","昨天","餐廳","可是","有一點","辣","怕","所以","自己","做飯","得","會","甜點","不錯","教","到"]
+      },
+      {
+        課: "第 6 課",
+        詞彙: ["聽說","遠","花蓮","山","風景","美","前面","海","後面","真的","地方","看看","現在","附近","樓下","找","上課","近","方便","這裡","外面","裡面","商店","吃飯","宿舍","一樓","棟","大樓","圖書館","旁邊","教室","游泳池"]
+      },
+      {
+        課: "第 7 課",
+        詞彙: ["KTV","唱歌","二十分","見面","從","到","中午","得","銀行","下次","沒問題","對了","什麼時候","有空","後天","再見","在","午餐","剛","下課","下午","半","比賽","結束","最近","忙","每","書法","字","寫","意思","問"]
+      },
+      {
+        課: "第 8 課",
+        詞彙: ["跟","臺南","怎麼","坐","火車","慢","鐘頭","高鐵","比較","車票","非常","舒服","站","網路","或是","便利商店","同學","參觀","故宮博物院","中國","古代","騎","機車","載","公共汽車","捷運","不行","計程車","公車","比"]
+      }
+    ];
+
+    let customVocabSet = null;
+
+    function getActiveVocabSet() {
+      if (customVocabSet) return customVocabSet;
+
+      const mode = document.getElementById("lessonSelect").value;
+      const set = new Set();
+
+      if (mode === "all_1_8") {
+        DANGDAI_LESSONS.forEach(l => l.詞彙.forEach(w => set.add(w)));
+      } else {
+        const maxIdx = parseInt(mode.replace("up_to_", ""), 10) - 1;
+        for (let i = 0; i <= maxIdx && i < DANGDAI_LESSONS.length; i++) {
+          DANGDAI_LESSONS[i].詞彙.forEach(w => set.add(w));
+        }
+      }
+      return set;
+    }
+
+    // 結合詞庫與中文字元進行正向最長匹配分詞
+    function segmentText(text, vocabSet) {
+      const tokens = [];
+      const maxLen = Math.max(4, ...Array.from(vocabSet).map(w => w.length));
+      let i = 0;
+
+      while (i < text.length) {
+        const ch = text[i];
+
+        // 跳過空白與常見標點
+        if (/[\s，。！？、；：「」『』（）()A-Za-z0-9]/.test(ch)) {
+          i++;
+          continue;
+        }
+
+        // 僅針對中文字做詞庫最長匹配
+        if (/[\u4e00-\u9fff]/.test(ch)) {
+          let matched = null;
+          const upper = Math.min(text.length, i + maxLen);
+          for (let end = upper; end > i; end--) {
+            const candidate = text.slice(i, end);
+            if (vocabSet.has(candidate)) {
+              matched = candidate;
+              break;
+            }
+          }
+
+          if (matched) {
+            tokens.push({ word: matched, inVocab: true });
+            i += matched.length;
+          } else {
+            tokens.push({ word: ch, inVocab: false });
+            i += 1;
+          }
+        } else {
+          i++;
+        }
+      }
+      return tokens;
+    }
+
+    function renderComparison() {
+      const text = document.getElementById("inputText").value;
+      const vocabSet = getActiveVocabSet();
+      const tokens = segmentText(text, vocabSet);
+
+      const hitCount = tokens.filter(t => t.inVocab).length;
+      const missCount = tokens.filter(t => !t.inVocab).length;
+
+      document.getElementById("statsBar").innerHTML = `
+        <span class="stat-pill">基準詞彙數：${vocabSet.size}</span>
+        <span class="stat-pill">已收錄：${hitCount}</span>
+        <span class="stat-pill">未收錄／待確認：${missCount}</span>
+      `;
+
+      const container = document.getElementById("resultContainer");
+      container.innerHTML = "";
+
+      if (tokens.length === 0) {
+        container.innerHTML = `<span class="helper-note">目前無可比對的中文詞彙，請輸入文本後點擊「開始比對詞彙」。</span>`;
+        return;
+      }
+
+      tokens.forEach(item => {
+        const chip = document.createElement("span");
+        chip.className = `word-chip ${item.inVocab ? "word-hit" : "word-miss"}`;
+
+        const label = document.createElement("span");
+        label.textContent = item.word;
+
+        // 導向《國教院》華語文語料庫首頁（可於該站檢索詞彙與 TBCL 分級）
+        const link = document.createElement("a");
+        link.href = `https://coct.naer.edu.tw/`;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.title = `前往《國教院》華語文語料庫查詢「${item.word}」`;
+        link.textContent = "查國教院";
+
+        chip.appendChild(label);
+        chip.appendChild(link);
+        container.appendChild(chip);
+      });
+    }
+
+    // 支援匯入自訂 JSON 詞表（例如含「生詞」或「詞彙」陣列的 JSON）
+    document.getElementById("jsonUpload").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      try {
+        const raw = await file.text();
+        const parsed = JSON.parse(raw);
+        const extracted = new Set();
+
+        const collectWords = (obj) => {
+          if (Array.isArray(obj)) {
+            obj.forEach(collectWords);
+          } else if (obj && typeof obj === "object") {
+            Object.entries(obj).forEach(([k, v]) => {
+              if (k.includes("生詞") || k.includes("詞彙") || k.includes("vocab")) {
+                if (Array.isArray(v)) v.forEach(w => typeof w === "string" && extracted.add(w.trim()));
+              } else {
+                collectWords(v);
+              }
+            });
+          } else if (typeof obj === "string" && obj.trim().length > 0 && obj.trim().length <= 8) {
+            extracted.add(obj.trim());
+          }
+        };
+
+        collectWords(parsed);
+        if (extracted.size > 0) {
+          customVocabSet = extracted;
+          alert(`已成功載入自訂詞庫，共 ${extracted.size} 個詞彙。`);
+          renderComparison();
+        } else {
+          alert("未在 JSON 中偵測到生詞或詞彙陣列，請確認檔案格式。");
+        }
+      } catch (err) {
+        alert("JSON 解析失敗：" + err.message);
+      }
+    });
+
+    document.getElementById("lessonSelect").addEventListener("change", () => {
+      customVocabSet = null;
+      renderComparison();
+    });
+
+    document.getElementById("analyzeBtn").addEventListener("click", renderComparison);
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      document.getElementById("inputText").value = "";
+      renderComparison();
+    });
+
+    // 初始執行一次比對
+    renderComparison();
+  </script>
+</body>
+</html>

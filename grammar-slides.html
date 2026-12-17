@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>華語語法點簡報製作提示詞生成器</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --ink: #1e293b;
+      --muted: #64748b;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --primary-soft: #eff6ff;
+      --border: #dbe3ef;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --radius: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #0f766e 100%);
+      color: #fff;
+      padding: 24px 20px;
+      border-bottom: 4px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.65rem;
+      font-weight: 700;
+    }
+
+    header p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 0.95rem;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 24px auto 48px;
+      padding: 0 16px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+      margin-bottom: 18px;
+    }
+
+    .panel-title {
+      margin: 0 0 14px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #0f172a;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .badge.accent {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: #334155;
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      color: var(--ink);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    textarea {
+      min-height: 78px;
+      resize: vertical;
+    }
+
+    .checkbox-group {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 8px;
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .checkbox-item input {
+      width: auto;
+      margin: 0;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 16px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-accent:hover {
+      filter: brightness(0.92);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+
+    .btn-secondary:hover {
+      background: #cbd5e1;
+    }
+
+    .sticky-col {
+      position: sticky;
+      top: 16px;
+    }
+
+    @media (max-width: 960px) {
+      .sticky-col {
+        position: static;
+      }
+    }
+
+    .output-box {
+      width: 100%;
+      min-height: 460px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      border: 1px solid #1e293b;
+      resize: vertical;
+    }
+
+    .status-msg {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--accent);
+      font-weight: 600;
+      min-height: 20px;
+    }
+
+    .notice {
+      background: var(--warn-soft);
+      border-left: 4px solid var(--warn);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      color: #78350f;
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <h1>華語語法點簡報製作提示詞生成器</h1>
+      <p>依循「呈現／引導 → 操練 → 應用 → 延伸」與單一 Pattern 逐一推進原則，將教學判斷轉化為結構式 LLM 提示詞</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 左側：參數與互動判斷設定 -->
+    <div>
+      <div class="notice">
+        <strong>作業提醒：</strong>本工具用於承載你與 AI 討論、取捨並確認後的教學規則。請先確認語法點特性與教學階段需求，再複製產出的結構式提示詞進行試用與修正。
+      </div>
+
+      <section class="panel">
+        <h2 class="panel-title"><span class="badge">1</span> 教學對象與語法點核心設定</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="level">學習者程度／分級</label>
+            <select id="level">
+              <option value="TBCL 第1級（準 A1）">TBCL 第1級（準 A1）</option>
+              <option value="TBCL 第2級（A1）" selected>TBCL 第2級（A1）</option>
+              <option value="TBCL 第3級（準 A2）">TBCL 第3級（準 A2）</option>
+              <option value="TBCL 第4級（A2）">TBCL 第4級（A2）</option>
+              <option value="TBCL 第5級（準 B1）">TBCL 第5級（準 B1）</option>
+              <option value="TBCL 第6級以上（B1+）">TBCL 第6級以上（B1+）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="learnerBg">學習者背景與年齡層</label>
+            <input type="text" id="learnerBg" value="大學華語班外籍生，母語多元，偏重口語溝通" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="grammarPatterns">本次要教的語法點與 Pattern 順序（建議逐一安排）</label>
+          <textarea id="grammarPatterns" placeholder="例如：&#10;Pattern 1：A 比 B + 形容詞（基本比較句）&#10;Pattern 2：A 比 B + 形容詞 + 一點兒／得多（程度差異）">Pattern 1：S + 因為……，所以……（因果說明）
+Pattern 2：之所以……，是因為……（強調原因，本課先不教或延後）</textarea>
+          <div class="hint">每行一個 Pattern；系統會強制要求「一個 Pattern 完整呈現、操練、應用後，再進入下一個 Pattern」，避免一次塞入過多造成混淆。</div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="grammarType">語法點類型分析</label>
+            <select id="grammarType">
+              <option value="句型結構與語序型（需先看懂句式位置與搭配限制）" selected>句型結構與語序型</option>
+              <option value="功能詞／虛詞／助詞型（需靠對比與情境辨析語氣或語法功能）">功能詞／虛詞／助詞型</option>
+              <option value="補語／動趨／結果型（需搭配動作歷程或狀態變化示範）">補語／動趨／結果型</option>
+              <option value="句群連接／篇章邏輯型（需透過前後語境建立因果、轉折或條件關係）">句群連接／篇章邏輯型</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="guidanceMethod">對應的引導方式</label>
+            <select id="guidanceMethod">
+              <option value="情境圖片／短片觀察 → 提問引導學生自己發現規律（歸納式）" selected>情境圖片／短片觀察 → 提問歸納</option>
+              <option value="正例與偏誤／對比例句並列 → 讓學生比較差異">正例與對比例句 → 差異比較</option>
+              <option value="生活任務情境切入 → 先理解功能再拆解句型">生活任務切入 → 功能到結構</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="contextAndVocab">教材情境、可用生詞與分級限制（可貼上 NotebookLM / 語料庫整理結果）</label>
+          <textarea id="contextAndVocab" placeholder="例如：課文情境為討論週末去哪裡玩；可用生詞包含：天氣、下雨、塞車、休息、決定；避免出現超出本課程度的詞彙。">教材情境：討論週末出遊計畫與臨時改期原因。
+可用生詞：天氣、下雨、塞車、累、休息、決定、因為、所以。
+限制：例句盡量控制在本課與先前已學詞彙範圍內，避免出現生澀書面語。</textarea>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title"><span class="badge accent">2</span> 教學理念、四階段與投影片元素</h2>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="teachingModel">偏好的教學模型／教學理念</label>
+            <input type="text" id="teachingModel" value="任務導向（TBLT）＋ 互動式引導，重真實溝通與教師提問鷹架" />
+          </div>
+          <div class="field">
+            <label for="slidesPerPattern">每個 Pattern 預估投影片數</label>
+            <select id="slidesPerPattern">
+              <option value="約 4–5 張（精簡版）">約 4–5 張（精簡版）</option>
+              <option value="約 6–8 張（完整四階段）" selected>約 6–8 張（完整四階段）</option>
+              <option value="約 8–10 張（含較多操練與任務）">約 8–10 張（含較多操練與任務）</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>教學階段（固定順序：呈現／引導 → 操練 → 應用 → 延伸）</label>
+          <div class="checkbox-group">
+            <label class="checkbox-item"><input type="checkbox" class="stage-cb" value="1. 呈現／引導（Presentation / Lead-in）" checked /> 1. 呈現／引導</label>
+            <label class="checkbox-item"><input type="checkbox" class="stage-cb" value="2. 操練（Practice：由機械式到有意義操練）" checked /> 2. 操練（由控管到半控管）</label>
+            <label class="checkbox-item"><input type="checkbox" class="stage-cb" value="3. 應用（Production：真實情境或任務產出）" checked /> 3. 應用（情境任務輸出）</label>
+            <label class="checkbox-item"><input type="checkbox" class="stage-cb" value="4. 延伸（Extension：跨情境／文化／進階比較）" checked /> 4. 延伸（適度拓展或留待下階段）</label>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>每張投影片需包含的內容要素</label>
+          <div class="checkbox-group">
+            <label class="checkbox-item"><input type="checkbox" class="elem-cb" value="投影片標題與學習目標" checked /> 投影片標題與目標</label>
+            <label class="checkbox-item"><input type="checkbox" class="elem-cb" value="例句（自然口語、標註重點結構）" checked /> 例句（自然口語）</label>
+            <label class="checkbox-item"><input type="checkbox" class="elem-cb" value="圖片／影片／情境視覺引導建議" checked /> 圖片／影片引導建議</label>
+            <label class="checkbox-item"><input type="checkbox" class="elem-cb" value="教師指導語（含引導提問與轉場話術）" checked /> 教師指導語（提問＆轉場）</label>
+            <label class="checkbox-item"><input type="checkbox" class="elem-cb" value="學生可能產生的偏誤與提醒" checked /> 學生常見偏誤提醒</label>
+            <label class="checkbox-item"><input type="checkbox" class="elem-cb" value="版面文字精簡建議（避免整段塞滿投影片）" checked /> 投影片版面精簡提示</label>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2 class="panel-title"><span class="badge">3</span> 互動判斷紀錄與版本控管</h2>
+        <div class="field">
+          <label for="confirmedKeep">已確認保留的內容與理由</label>
+          <textarea id="confirmedKeep">保留「情境圖片引導＋教師引導問句」，因為學生先看懂情境再歸納句型，比直接給文法公式更容易理解。</textarea>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="excludedItems">已排除／延後處理的項目與原因</label>
+            <textarea id="excludedItems">暫不加入複雜文法術語講解與過多延伸句型，避免初學者負荷過重。</textarea>
+          </div>
+          <div class="field">
+            <label for="versionNote">目前採用版本與待確認問題</label>
+            <textarea id="versionNote">目前採用 v2 設定（以「因為……，所以……」為主）；待確認：操練階段是否加入雙人資訊差活動。</textarea>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn-primary" id="generateBtn">產生結構式提示詞</button>
+          <button type="button" class="btn-secondary" id="resetBtn">重設預設值</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- 右側：即時產出提示詞與操作 -->
+    <div class="sticky-col">
+      <section class="panel">
+        <h2 class="panel-title"><span class="badge accent">輸出</span> 結構式教學簡報提示詞</h2>
+        <p class="hint" style="margin-top:0; margin-bottom:10px;">你可以直接修改下方文字，或點擊複製後貼到 LLM 測試生成結果，再回到左側調整條件。</p>
+        <textarea id="promptOutput" class="output-box" aria-label="產出的結構式提示詞"></textarea>
+        <div class="btn-row">
+          <button type="button" class="btn-accent" id="copyBtn">複製提示詞</button>
+          <button type="button" class="btn-secondary" id="downloadBtn">下載 .txt 檔</button>
+        </div>
+        <div id="statusMsg" class="status-msg"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    function getCheckedValues(selector) {
+      return Array.from(document.querySelectorAll(selector + ":checked")).map((el) => el.value);
+    }
+
+    function buildPrompt() {
+      const level = $("level").value.trim();
+      const learnerBg = $("learnerBg").value.trim();
+      const grammarPatterns = $("grammarPatterns").value.trim();
+      const grammarType = $("grammarType").value.trim();
+      const guidanceMethod = $("guidanceMethod").value.trim();
+      const contextAndVocab = $("contextAndVocab").value.trim();
+      const teachingModel = $("teachingModel").value.trim();
+      const slidesPerPattern = $("slidesPerPattern").value.trim();
+      const stages = getCheckedValues(".stage-cb");
+      const elements = getCheckedValues(".elem-cb");
+      const confirmedKeep = $("confirmedKeep").value.trim();
+      const excludedItems = $("excludedItems").value.trim();
+      const versionNote = $("versionNote").value.trim();
+
+      const prompt = `# 角色設定
+你是一位經驗豐富的對外華語（TCSL）教師與多媒體教學設計顧問，擅長將語法點轉化為條理清楚、互動性高且符合學習者程度的教學簡報文字腳本。
+
+# 教學情境與對象
+- 學習者程度：${level}
+- 學習者背景：${learnerBg || "未特別指定"}
+- 教學模型／理念：${teachingModel || "互動引導與溝通式教學"}
+- 教材情境與詞彙限制：
+${contextAndVocab || "（無額外限制）"}
+
+# 語法點分析與引導策略
+- 語法點類型：${grammarType}
+- 主要引導方法：${guidanceMethod}
+- 待教語法點與 Pattern 順序：
+${grammarPatterns || "（請填入語法點）"}
+
+# 嚴格教學與簡報設計規則
+1. **單一 Pattern 逐一推進**：每次只完整處理一個 Pattern（完成「呈現／引導 → 操練 → 應用 → 延伸」後，再進入下一個 Pattern），嚴禁一次堆疊多個 Pattern 造成學習者混淆。
+2. **教學階段順序**：請依下列階段規劃內容：
+${stages.length ? stages.map((s) => `   - ${s}`).join("\n") : "   - 呈現／引導 → 操練 → 應用 → 延伸"}
+3. **投影片規劃密度**：每個 Pattern 建議規劃 ${slidesPerPattern}，投影片上的文字保持精簡好讀，適合課堂投影。
+4. **每張投影片必含要素**：
+${elements.length ? elements.map((e) => `   - ${e}`).join("\n") : "   - 例句、引導建議、教師指導語"}
+
+# 互動確認與版本控管紀錄（請務必遵守）
+- **已確認保留與理由**：${confirmedKeep || "無"}
+- **已排除／延後項目與原因**：${excludedItems || "無"}
+- **目前採用版本與待確認問題**：${versionNote || "無"}
+
+# 輸出格式要求
+請以清晰的 Markdown 逐張列出投影片腳本，每張投影片至少包含：
+- **投影片編號與標題**
+- **所屬教學階段與 Pattern**
+- **投影片畫面內容（文字／例句／圖片或影片引導提示）**
+- **教師指導語（可直接用於課堂提問、引導與帶活動的口語）**
+- **教學提醒／偏誤預防**
+
+最後，請簡短列出「目前仍待與教師確認的問題（若有）」或「可進一步微調的選項」。`;
+
+      $("promptOutput").value = prompt;
+      $("statusMsg").textContent = "已依目前設定更新結構式提示詞。";
+    }
+
+    $("generateBtn").addEventListener("click", buildPrompt);
+
+    $("copyBtn").addEventListener("click", async () => {
+      const text = $("promptOutput").value;
+      try {
+        await navigator.clipboard.writeText(text);
+        $("statusMsg").textContent = "已複製提示詞到剪貼簿！";
+      } catch {
+        $("promptOutput").select();
+        document.execCommand("copy");
+        $("statusMsg").textContent = "已選取並複製提示詞！";
+      }
+    });
+
+    $("downloadBtn").addEventListener("click", () => {
+      const blob = new Blob([$("promptOutput").value], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "華語語法點簡報提示詞.txt";
+      a.click();
+      URL.revokeObjectURL(url);
+      $("statusMsg").textContent = "已下載「華語語法點簡報提示詞.txt」。";
+    });
+
+    $("resetBtn").addEventListener("click", () => {
+      window.location.reload();
+    });
+
+    // 頁面載入時先生成一次預設提示詞
+    buildPrompt();
+  </script>
+</body>
+</html>

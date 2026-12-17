@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>漢字形近字辨析與隨堂練習生成器</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1e3a8a;
+      --primary-soft: #eff6ff;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --border: #d8dee9;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #0f766e 100%);
+      color: #fff;
+      padding: 22px 28px;
+    }
+
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 1.45rem;
+    }
+
+    header p {
+      margin: 0;
+      font-size: 0.92rem;
+      opacity: 0.92;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 22px auto 48px;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: 420px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      margin-bottom: 16px;
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      border-left: 4px solid var(--primary);
+      padding-left: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #374151;
+    }
+
+    input[type="text"], select, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .form-group { margin-bottom: 12px; }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      border: 1px solid #bfdbfe;
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .chip:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    button.btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 15px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-secondary { background: #e5e7eb; color: #1f2937; }
+
+    .char-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .char-card {
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      background: #fafafa;
+    }
+
+    .big-char {
+      font-size: 2.4rem;
+      font-weight: 700;
+      color: var(--primary);
+      line-height: 1.15;
+    }
+
+    .meta {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin: 4px 0 8px;
+    }
+
+    .diff-badge {
+      display: inline-block;
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1px solid #fcd34d;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .quiz-item {
+      border-left: 4px solid var(--accent);
+      background: var(--accent-soft);
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 10px;
+      font-size: 0.92rem;
+    }
+
+    .answer-text {
+      color: var(--accent);
+      font-weight: 700;
+      margin-top: 4px;
+      font-size: 0.86rem;
+    }
+
+    .prompt-box {
+      width: 100%;
+      min-height: 180px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      border: none;
+      resize: vertical;
+    }
+
+    .status {
+      font-size: 0.84rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin-top: 6px;
+      min-height: 20px;
+    }
+
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; }
+      .container { display: block; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>漢字形近字辨析與隨堂練習生成器</h1>
+    <p>快速拆解易混字部件、標示辨析重點，並自動產出課堂選字／辨析小測驗與 LLM 擴充提示詞</p>
+  </header>
+
+  <main class="container">
+    <section class="panel no-print">
+      <h2>1. 設定易混字組與課程資訊</h2>
+
+      <div class="preset-row">
+        <button type="button" class="chip" onclick="loadPreset('已,己,巳')">已 / 己 / 巳</button>
+        <button type="button" class="chip" onclick="loadPreset('喝,渴')">喝 / 渴</button>
+        <button type="button" class="chip" onclick="loadPreset('買,賣')">買 / 賣</button>
+        <button type="button" class="chip" onclick="loadPreset('情,晴,請,清')">情 / 晴 / 請 / 清</button>
+      </div>
+
+      <div class="form-group">
+        <label for="charInput">易混字群（以逗號、頓號或空白分隔）</label>
+        <input type="text" id="charInput" value="已,己,巳" />
+      </div>
+
+      <div class="form-group">
+        <label for="levelSelect">學習者程度</label>
+        <select id="levelSelect">
+          <option value="初級（A1–A2）" selected>初級（A1–A2）</option>
+          <option value="中級（B1）">中級（B1）</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="customNotes">補充詞組或造句（選填，格式：字=詞組1、詞組2）</label>
+        <textarea id="customNotes" placeholder="例如：&#10;喝=喝茶、喝水&#10;渴=口渴、解渴">已=已經、而已
+己=自己、知己
+巳=巳時</textarea>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" onclick="renderAll()">生成辨析與練習</button>
+        <button type="button" class="btn btn-secondary" onclick="window.print()">列印／存 PDF</button>
+      </div>
+    </section>
+
+    <div>
+      <section class="panel">
+        <h2>2. 部件拆解與視覺辨析卡</h2>
+        <div id="charCards" class="char-grid"></div>
+      </section>
+
+      <section class="panel">
+        <h2>3. 課堂隨堂辨析練習題</h2>
+        <div id="quizList"></div>
+      </section>
+
+      <section class="panel no-print">
+        <h2>4. 一鍵複製進階 LLM 提示詞（擴充例句／故事）</h2>
+        <textarea id="llmPrompt" class="prompt-box" readonly></textarea>
+        <div class="btn-row">
+          <button type="button" class="btn btn-accent" onclick="copyText('llmPrompt', '已複製進階提示詞！')">複製提示詞</button>
+        </div>
+        <div id="statusMsg" class="status"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const HANZI_DB = {
+      "已": { radical: "己", strokes: 3, meaning: "已經、過去或完成", sample: "已經、而已", tip: "首筆豎折後不完全封口，左豎較短。" },
+      "己": { radical: "己", strokes: 3, meaning: "自己、本身", sample: "自己、知己", tip: "左右兩豎皆出頭，與「已」「巳」區分關鍵在開口位置。" },
+      "巳": { radical: "己", strokes: 3, meaning: "地支第六位／時辰", sample: "巳時、巳蛇", tip: "左邊豎折與下方橫折相連封口，上方不留缺口。" },
+      "喝": { radical: "口", strokes: 12, meaning: "飲用液體", sample: "喝茶、喝咖啡", tip: "左邊是「口」，與飲水、口腔動作相關。" },
+      "渴": { radical: "氵", strokes: 12, meaning: "想喝水、缺水", sample: "口渴、解渴", tip: "左邊是「氵」（三點水），與水分、想喝水相關。" },
+      "買": { radical: "貝", strokes: 12, meaning: "花錢取得物品", sample: "買東西、買票", tip: "上方為「罒」加上「頭」的簡化部件，無「十」字頭。" },
+      "賣": { radical: "十", strokes: 8, meaning: "提供物品換取金錢", sample: "賣書、拍賣", tip: "上方有「十」字頭，下方為「買」的部件。" },
+      "情": { radical: "忄", strokes: 11, meaning: "心情、感情、事情", sample: "心情、事情", tip: "左邊「忄」表心理或情感狀態。" },
+      "晴": { radical: "日", strokes: 12, meaning: "天氣放晴、無雲", sample: "晴天、放晴", tip: "左邊「日」與太陽、天氣有關。" },
+      "請": { radical: "言", strokes: 10, meaning: "請求、邀約、敬辭", sample: "請問、請進", tip: "左邊「言」與說話、請求有關。" },
+      "清": { radical: "氵", strokes: 11, meaning: "乾淨、清楚、明白", sample: "清楚、清涼", tip: "左邊「氵」與水清澈、條理清楚有關。" }
+    };
+
+    const PRESETS = {
+      "已,己,巳": "已=已經、而已\n己=自己、知己\n巳=巳時",
+      "喝,渴": "喝=喝茶、喝水\n渴=口渴、解渴",
+      "買,賣": "買=買東西、買票\n賣=賣書、拍賣",
+      "情,晴,請,清": "情=心情、事情\n晴=晴天、放晴\n請=請問、請進\n清=清楚、清涼"
+    };
+
+    function loadPreset(chars) {
+      document.getElementById("charInput").value = chars;
+      document.getElementById("customNotes").value = PRESETS[chars] || "";
+      renderAll();
+    }
+
+    function parseCustomMap() {
+      const map = {};
+      const lines = document.getElementById("customNotes").value.split(/\r?\n/);
+      lines.forEach(line => {
+        const idx = line.indexOf("=");
+        if (idx > 0) {
+          const ch = line.slice(0, idx).trim();
+          const words = line.slice(idx + 1).trim();
+          if (ch && words) map[ch] = words;
+        }
+      });
+      return map;
+    }
+
+    function renderAll() {
+      const raw = document.getElementById("charInput").value;
+      const chars = Array.from(new Set(
+        raw.split(/[,，、\s]+/).map(s => s.trim()).filter(Boolean)
+      ));
+      const customMap = parseCustomMap();
+      const level = document.getElementById("levelSelect").value;
+
+      const cardsEl = document.getElementById("charCards");
+      cardsEl.innerHTML = "";
+
+      if (chars.length === 0) {
+        cardsEl.innerHTML = "<p>請至少輸入一個漢字。</p>";
+        return;
+      }
+
+      chars.forEach(ch => {
+        const info = HANZI_DB[ch] || {
+          radical: "待確認",
+          strokes: "—",
+          meaning: "請依課本或字典補充詞義",
+          sample: "請補充常見詞組",
+          tip: "觀察與其他形近字在部件與筆畫起止處的差異。"
+        };
+        const samples = customMap[ch] || info.sample;
+        const card = document.createElement("div");
+        card.className = "char-card";
+        card.innerHTML = `
+          <div class="big-char">${ch}</div>
+          <div class="meta">部首：${info.radical}｜筆畫：${info.strokes}</div>
+          <div class="diff-badge">辨析焦點：${info.tip}</div>
+          <div><strong>詞義：</strong>${info.meaning}</div>
+          <div><strong>搭配詞：</strong>${samples}</div>
+        `;
+        cardsEl.appendChild(card);
+      });
+
+      const quizEl = document.getElementById("quizList");
+      quizEl.innerHTML = "";
+
+      if (chars.length >= 2) {
+        for (let i = 0; i < Math.min(chars.length, 3); i++) {
+          const target = chars[i];
+          const info = HANZI_DB[target] || { meaning: "該字對應詞義", sample: target };
+          const options = chars.join(" ／ ");
+          const q = document.createElement("div");
+          q.className = "quiz-item";
+          q.innerHTML = `
+            <div><strong>第 ${i + 1} 題（選字辨析）：</strong>情境線索為「${info.meaning}」（常見詞：${info.sample}），請選出正確的字：【 ${options} 】</div>
+            <div class="answer-text">參考答案：${target}</div>
+          `;
+          quizEl.appendChild(q);
+        }
+      } else {
+        quizEl.innerHTML = `<div class="quiz-item">建議輸入 2 個以上的形近字（例如：喝,渴），系統會自動生成對比選字題。</div>`;
+      }
+
+      document.getElementById("llmPrompt").value =
+`你是一位對外華語教師，請針對「${chars.join("、")}」這組形近字（程度：${level}），設計：
+1. 每個字 2 句精簡例句（初級不超過 12 字，凸顯語義與搭配）。
+2. 1 個適合課堂 3 分鐘完成的雙人互問辨析活動。
+3. 提醒學習者最容易寫錯或混淆的視覺細節。`;
+    }
+
+    function copyText(id, msg) {
+      const el = document.getElementById(id);
+      el.select();
+      navigator.clipboard.writeText(el.value).then(() => {
+        document.getElementById("statusMsg").textContent = msg;
+      }).catch(() => {
+        document.execCommand("copy");
+        document.getElementById("statusMsg").textContent = msg;
+      });
+    }
+
+    renderAll();
+  </script>
+</body>
+</html>

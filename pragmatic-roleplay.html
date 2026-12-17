@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>跨文化情境與語用雷區小劇場生成器</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1e3a8a;
+      --primary-soft: #eff6ff;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --warn: #b45309;
+      --warn-soft: #fffbeb;
+      --border: #d8dee9;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #0f766e 100%);
+      color: #fff;
+      padding: 22px 28px;
+    }
+
+    header h1 { margin: 0 0 6px; font-size: 1.45rem; }
+    header p { margin: 0; font-size: 0.92rem; opacity: 0.92; }
+
+    .container {
+      max-width: 1180px;
+      margin: 22px auto 48px;
+      padding: 0 18px;
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      margin-bottom: 16px;
+    }
+
+    .panel h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      border-left: 4px solid var(--primary);
+      padding-left: 10px;
+    }
+
+    .form-group { margin-bottom: 12px; }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 5px;
+      color: #374151;
+    }
+
+    input[type="text"], select, textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--text);
+    }
+
+    textarea { min-height: 72px; resize: vertical; }
+
+    button.btn {
+      border: none;
+      border-radius: 8px;
+      padding: 9px 15px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+
+    .tone-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      background: #fafafa;
+    }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 700px) {
+      .role-grid { grid-template-columns: 1fr; }
+    }
+
+    .role-box {
+      border: 1.5px dashed var(--accent);
+      background: var(--accent-soft);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.9rem;
+    }
+
+    .culture-note {
+      background: var(--warn-soft);
+      border-left: 4px solid var(--warn);
+      padding: 10px 14px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.9rem;
+      margin-top: 10px;
+    }
+
+    .prompt-box {
+      width: 100%;
+      min-height: 170px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      border: none;
+      resize: vertical;
+    }
+
+    .status {
+      font-size: 0.84rem;
+      color: var(--accent);
+      font-weight: 600;
+      margin-top: 6px;
+      min-height: 20px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>跨文化情境與語用雷區小劇場生成器</h1>
+    <p>針對華語社交與生活語用情境，產出語氣對照、文化提醒與雙人角色扮演任務卡</p>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <h2>1. 選擇生活情境與互動對象</h2>
+
+      <div class="form-group">
+        <label for="sceneSelect">常見跨文化語用情境</label>
+        <select id="sceneSelect" onchange="applySceneDefaults()">
+          <option value="refuse_invite" selected>婉拒朋友／同學的邀約</option>
+          <option value="ask_leave">向老師請假或延後交作業</option>
+          <option value="borrow_notes">請同學借筆記或幫忙</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="relationInput">互動關係與場合</label>
+        <input type="text" id="relationInput" value="熟識的華語班同學，下課後一起吃飯或看電影" />
+      </div>
+
+      <div class="form-group">
+        <label for="goalInput">溝通目標</label>
+        <input type="text" id="goalInput" value="清楚表達今天沒空，同時維持友好關係並約下次" />
+      </div>
+
+      <div class="form-group">
+        <label for="extraCtx">補充課堂詞彙或注意事項（選填）</label>
+        <textarea id="extraCtx" placeholder="例如：請融入本課生詞「最近、忙、下次、有空」。">融入詞彙：最近、忙、下次、有空。</textarea>
+      </div>
+
+      <button type="button" class="btn btn-primary" onclick="renderScene()">生成語用小劇場</button>
+    </section>
+
+    <div>
+      <section class="panel">
+        <h2>2. 語氣對照與文化語用提醒</h2>
+        <div id="toneComparison"></div>
+        <div id="cultureBox" class="culture-note"></div>
+      </section>
+
+      <section class="panel">
+        <h2>3. 雙人角色扮演任務卡（小劇場）</h2>
+        <div id="roleCards" class="role-grid"></div>
+      </section>
+
+      <section class="panel">
+        <h2>4. 複製 LLM 延伸對話提示詞</h2>
+        <textarea id="promptOut" class="prompt-box" readonly></textarea>
+        <button type="button" class="btn btn-accent" onclick="copyScenePrompt()">複製提示詞</button>
+        <div id="statusMsg" class="status"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const SCENES = {
+      refuse_invite: {
+        relation: "熟識的華語班同學，下課後一起吃飯或看電影",
+        goal: "清楚表達今天沒空，同時維持友好關係並約下次",
+        natural: "我今天有點忙，可能沒辦法一起去，下次再約好嗎？",
+        polite: "不好意思，我今天剛好有事，可能去不了，下次有空再一起吃飯！",
+        blunt: "我不要去／我沒空。（語氣過於直接，容易讓對方覺得被冷落）",
+        culture: "華人日常拒絕邀約時，常先給出具體理由（如趕作業、有事）再順勢提「下次」，比單純說「不行」或「不要」更柔和。",
+        roleA: "角色 A（邀約者）：邀請同學今天下課一起去吃飯或逛夜市，如果對方沒空，問問看改天哪一天可以。",
+        roleB: "角色 B（被邀約者）：今天確實有事不能去，用自然、有禮貌的語氣說明原因，並主動提出下次再約。"
+      },
+      ask_leave: {
+        relation: "華語課老師，課前或課後說明無法出席／遲交",
+        goal: "禮貌說明原因並確認補救或補交方式",
+        natural: "老師您好，我今天身體不舒服，想請假一次，請問作業怎麼交？",
+        polite: "老師您好，不好意思打擾您，我今天因為生病無法上課，請問今天的筆記或作業我可以怎麼補？",
+        blunt: "老師，我今天不去上課，作業明天給。（缺少敬語與詢問確認，顯得較生硬）",
+        culture: "對師長表達請假或請求協助時，通常會先有稱謂與致歉語，再說明原因與後續做法，展現尊重。",
+        roleA: "角色 A（老師）：詢問同學為什麼今天沒來或作業還沒交，並說明補交或補課規則。",
+        roleB: "角色 B（學生）：有禮貌地向老師說明理由，並確認接下來該怎麼做。"
+      },
+      borrow_notes: {
+        relation: "同班同學，上次上課剛好缺席或沒聽清楚",
+        goal: "客氣請對方分享筆記或說明重點，並表達感謝",
+        natural: "不好意思，昨天那題我沒聽懂，可以跟你確認一下嗎？",
+        polite: "請問你昨天有記筆記嗎？如果方便的話，可以借我看一下嗎？謝謝你！",
+        blunt: "借我筆記。（命令式語氣太直接，容易讓同學有壓力）",
+        culture: "向同學借東西或請教問題時，加上「不好意思／請問」與「如果方便的話」，能降低對方的心理負擔。",
+        roleA: "角色 A（有筆記的同學）：回應對方的請求，分享重點或說明哪裡可以一起看。",
+        roleB: "角色 B（想借筆記／請教的同學）：用自然客氣的語氣提出請求，最後道謝。"
+      }
+    };
+
+    function applySceneDefaults() {
+      const key = document.getElementById("sceneSelect").value;
+      const s = SCENES[key];
+      document.getElementById("relationInput").value = s.relation;
+      document.getElementById("goalInput").value = s.goal;
+      renderScene();
+    }
+
+    function renderScene() {
+      const key = document.getElementById("sceneSelect").value;
+      const s = SCENES[key];
+      const relation = document.getElementById("relationInput").value.trim() || s.relation;
+      const goal = document.getElementById("goalInput").value.trim() || s.goal;
+      const extra = document.getElementById("extraCtx").value.trim();
+
+      document.getElementById("toneComparison").innerHTML = `
+        <div class="tone-card"><strong>自然日常：</strong>${s.natural}</div>
+        <div class="tone-card"><strong>客氣得體：</strong>${s.polite}</div>
+        <div class="tone-card"><strong>語氣雷區提醒：</strong>${s.blunt}</div>
+      `;
+
+      document.getElementById("cultureBox").innerHTML =
+        `<strong>文化語用重點：</strong>${s.culture}`;
+
+      document.getElementById("roleCards").innerHTML = `
+        <div class="role-box">${s.roleA}</div>
+        <div class="role-box">${s.roleB}</div>
+      `;
+
+      document.getElementById("promptOut").value =
+`你是一位對外華語語用與跨文化教學顧問。
+情境關係：${relation}
+溝通目標：${goal}
+${extra ? "補充要求：" + extra : ""}
+
+請幫我擴充 2 組貼近真實生活的短對話（每句盡量精簡、口語自然），並標出學生容易踩雷的語氣轉折。`;
+    }
+
+    function copyScenePrompt() {
+      const el = document.getElementById("promptOut");
+      el.select();
+      navigator.clipboard.writeText(el.value).then(() => {
+        document.getElementById("statusMsg").textContent = "已複製語用小劇場提示詞！";
+      }).catch(() => {
+        document.execCommand("copy");
+        document.getElementById("statusMsg").textContent = "已複製語用小劇場提示詞！";
+      });
+    }
+
+    renderScene();
+  </script>
+</body>
+</html>

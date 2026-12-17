@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>華語生詞示意表徵圖／影片提示詞生成器</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-alt: #faf8f4;
+      --ink: #1f2933;
+      --muted: #52606d;
+      --accent: #b83b2a;
+      --accent-dark: #8e291b;
+      --accent-soft: #fdf1ee;
+      --teal: #1f6f6b;
+      --teal-soft: #eaf6f5;
+      --border: #dfd9ce;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(31, 41, 51, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 28px 18px 60px;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+    }
+
+    .app-wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    header.hero {
+      background: linear-gradient(135deg, #243b53 0%, #102a43 65%, #7c2d12 100%);
+      color: #fff;
+      padding: 28px 32px;
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    header.hero .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      letter-spacing: 0.04em;
+      margin-bottom: 10px;
+    }
+
+    header.hero h1 {
+      margin: 0 0 8px;
+      font-size: 1.75rem;
+      font-weight: 700;
+    }
+
+    header.hero p {
+      margin: 0;
+      color: #e2e8f0;
+      font-size: 0.98rem;
+      max-width: 780px;
+    }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .grid-main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.18rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #102a43;
+    }
+
+    .step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .form-row {
+      margin-bottom: 15px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+      color: #243b53;
+    }
+
+    .hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(184, 59, 42, 0.14);
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      border: 1px solid #cbd5e1;
+      background: var(--surface-alt);
+      color: var(--ink);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .chip-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .strategy-box {
+      background: var(--teal-soft);
+      border: 1px solid #b2dfdb;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-top: 12px;
+      font-size: 0.9rem;
+    }
+
+    .strategy-box strong {
+      color: var(--teal);
+    }
+
+    .btn-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    button.primary-btn {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button.primary-btn:hover {
+      background: var(--accent-dark);
+    }
+
+    button.secondary-btn {
+      background: #e2e8f0;
+      color: #1e293b;
+      border: none;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.secondary-btn:hover {
+      background: #cbd5e1;
+    }
+
+    .prompt-output {
+      width: 100%;
+      min-height: 410px;
+      font-family: "Consolas", "Fira Code", "Noto Sans TC", monospace;
+      font-size: 0.87rem;
+      line-height: 1.6;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 16px;
+      resize: vertical;
+    }
+
+    .status-toast {
+      margin-top: 8px;
+      font-size: 0.86rem;
+      color: var(--teal);
+      font-weight: 600;
+      min-height: 20px;
+    }
+
+    .guide-list {
+      margin: 0;
+      padding-left: 20px;
+      font-size: 0.92rem;
+    }
+
+    .guide-list li {
+      margin-bottom: 8px;
+    }
+
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .preset-pill {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .preset-pill:hover {
+      background: #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <header class="hero">
+      <div class="badge">華語文多媒體教學｜結構化提示詞工具（RTF / 教學語意表徵）</div>
+      <h1>華語生詞示意表徵圖／影片提示詞生成器</h1>
+      <p>依據生詞語意類型與學習階段，自動組裝適用於 AI 生圖（如 Midjourney / Imagen）或 AI 生影片（如 Runway / Sora / Veo）的結構化提示詞，並提供課堂引導與例句檢核規範。</p>
+    </header>
+
+    <div class="grid-main">
+      <!-- 左側：參數設定 -->
+      <div>
+        <section class="card">
+          <h2><span class="step-num">1</span>輸入生詞與教學條件</h2>
+
+          <div class="preset-bar">
+            <span style="font-size:0.82rem;color:#52606d;align-self:center;">快速載入範例：</span>
+            <button type="button" class="preset-pill" onclick="applyPreset('雨傘', '具體名詞', '初級（TBCL 1–2）', '下雨的時候，我們可以用雨傘。', '指認／實物或照片')">雨傘（具體名詞）</button>
+            <button type="button" class="preset-pill" onclick="applyPreset('拿', '動作動詞', '初級（TBCL 1–2）', '他拿一本書。', '動作示範／連續動作')">拿（動作動詞）</button>
+            <button type="button" class="preset-pill" onclick="applyPreset('緊張', '心理／感受詞', '初級（TBCL 1–2）', '明天要考試，他很緊張。', '情境＋表情／事件推論')">緊張（感受詞）</button>
+            <button type="button" class="preset-pill" onclick="applyPreset('終於', '副詞／時間與程度', '中級（TBCL 3–4）', '他找了四天，終於找到房子了。', '前後／因果或時間軸對比')">終於（副詞）</button>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="vocab">目標生詞 *</label>
+              <input type="text" id="vocab" value="雨傘" placeholder="例如：雨傘、拿、緊張、終於" />
+            </div>
+            <div class="form-row">
+              <label for="level">學習者程度</label>
+              <select id="level">
+                <option value="初級（TBCL 1–2，例句≤12字）">初級（TBCL 1–2，例句≤12字）</option>
+                <option value="中級（TBCL 3–4，例句≤15字）">中級（TBCL 3–4，例句≤15字）</option>
+                <option value="中高級（TBCL 5+）">中高級（TBCL 5+）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label for="vocabType">生詞語意與詞性類型</label>
+            <select id="vocabType" onchange="updateStrategyPreview()">
+              <option value="具體名詞">具體名詞（實物、照片、指認）</option>
+              <option value="人物／場所">人物／場所（場景照片、位置提問）</option>
+              <option value="動作動詞">動作動詞（動作連續畫面／短影片）</option>
+              <option value="狀態動詞">狀態動詞（前後狀態對比）</option>
+              <option value="形容詞">形容詞（A／B 程度或大小對比）</option>
+              <option value="心理／感受詞">心理／感受詞（事件情境＋面部表情／肢體反應）</option>
+              <option value="抽象動詞">抽象動詞（事件前→事件後變化序列）</option>
+              <option value="副詞／時間與程度">副詞／時間與程度（時間軸／前後對比／程度差異）</option>
+              <option value="功能詞／連接詞">功能詞／連接詞（條件→結果／雙事件關聯情境）</option>
+            </select>
+            <div class="strategy-box" id="strategyBox"></div>
+          </div>
+
+          <div class="form-row">
+            <label for="exampleSentence">課本／課堂例句（詞組或短句）</label>
+            <input type="text" id="exampleSentence" value="下雨的時候，我們可以用雨傘。" placeholder="輸入課本例句或想搭配的短句" />
+          </div>
+
+          <div class="form-row">
+            <label for="knownVocab">已學詞彙／複習詞彙（選填）</label>
+            <input type="text" id="knownVocab" value="下雨、時候、我們、可以、用" placeholder="例如：週末、去、買、衣服、朋友" />
+          </div>
+        </section>
+
+        <section class="card">
+          <h2><span class="step-num">2</span>表徵媒介與畫面規格</h2>
+
+          <div class="form-row">
+            <label>輸出的示意表徵類型</label>
+            <div class="chip-group" id="mediaChips">
+              <button type="button" class="chip-btn active" data-val="單張示意圖（靜態表徵圖）" onclick="toggleChip(this)">單張示意圖</button>
+              <button type="button" class="chip-btn active" data-val="多格連續圖／對比圖（2–4格序列）" onclick="toggleChip(this)">多格連續／對比圖</button>
+              <button type="button" class="chip-btn active" data-val="短影音／動態腳本（5–10秒微情境）" onclick="toggleChip(this)">短影音腳本</button>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-row">
+              <label for="visualStyle">視覺風格</label>
+              <select id="visualStyle">
+                <option value="乾淨明亮的教學插畫（無文字干擾、高辨識度）">乾淨明亮的教學插畫</option>
+                <option value="寫實生活攝影風格（自然光線、貼近日常情境）">寫實生活攝影風格</option>
+                <option value="扁平化向量圖示（清晰邊框、單一視覺焦點）">扁平化向量圖示</option>
+                <option value="分鏡漫畫風格（清楚呈現前後因果或動作變化）">分鏡漫畫風格</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="aspectRatio">簡報畫面比例</label>
+              <select id="aspectRatio">
+                <option value="16:9（簡報主畫面／短影片橫式）">16:9（簡報主畫面／橫式）</option>
+                <option value="4:3（傳統教室投影比例）">4:3（傳統教室投影比例）</option>
+                <option value="1:1（閃卡／詞彙卡正方形）">1:1（閃卡／詞彙卡正方形）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <label for="extraNotes">補充教學要求（選填）</label>
+            <textarea id="extraNotes" placeholder="例如：畫面中不要出現任何中英文字或拼音；需能搭配『這是什麼？』引導學生回答。">畫面中不要出現任何中英文字或拼音，避免干擾學生看圖推論詞義。</textarea>
+          </div>
+
+          <div class="btn-bar">
+            <button type="button" class="primary-btn" onclick="generatePrompt()">產生示意圖／影片提示詞</button>
+            <button type="button" class="secondary-btn" onclick="resetForm()">重設欄位</button>
+          </div>
+        </section>
+      </div>
+
+      <!-- 右側：提示詞輸出與使用步驟 -->
+      <div>
+        <section class="card">
+          <h2><span class="step-num">3</span>複製提示詞貼至 AI 工具</h2>
+          <p class="hint" style="margin-top:0;margin-bottom:10px;">
+            將下方產出的結構化提示詞貼到 LLM 或生圖／生影片工具，即可取得可直接使用的圖像提示詞、短片腳本與課堂引導問句。
+          </p>
+          <textarea id="promptOutput" class="prompt-output" readonly></textarea>
+          <div class="btn-bar">
+            <button type="button" class="primary-btn" onclick="copyPrompt()">一鍵複製提示詞</button>
+          </div>
+          <div class="status-toast" id="statusToast"></div>
+        </section>
+
+        <section class="card">
+          <h2>教學應用提醒</h2>
+          <ul class="guide-list">
+            <li><strong>先看圖／情境，後出字詞：</strong>生詞示意圖建議先引導學生觀察與猜測詞義，再揭示漢字、拼音與例句。</li>
+            <li><strong>依詞類選表徵：</strong>具體名詞重「指認與實物／照片」，動作與抽象詞重「前後變化、對比或情境因果」，避免硬套單一靜態圖。</li>
+            <li><strong>控制例句長度與干擾：</strong>初級階段詞組或短句建議控制在 12 個字以內，並優先使用已學詞彙做滾動複習。</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STRATEGY_MAP = {
+      "具體名詞": {
+        media: "單一清楚實物或生活照片",
+        guide: "指認、選擇、配對（如：『這是什麼？』『哪一個是＿＿？』）",
+        visualTip: "主體明確、背景簡潔，建立『詞 → 物』直接連結。"
+      },
+      "人物／場所": {
+        media: "具代表性的場景照片或插畫",
+        guide: "位置與身分提問（如：『這是哪裡？』『他在哪裡？』）",
+        visualTip: "保留關鍵環境線索（如黑板、月台、診間），避免過多雜物。"
+      },
+      "動作動詞": {
+        media: "動作分解連續圖或 5–8 秒短影音",
+        guide: "模仿動作或看圖猜行為（如：『他在做什麼？』）",
+        visualTip: "突出肢體動作起點與完成瞬間，比單一靜態姿勢更易理解。"
+      },
+      "狀態動詞": {
+        media: "前後狀態對比圖或短影片",
+        guide: "前後變化比較（如：『以前怎麼樣？現在呢？』）",
+        visualTip: "清楚呈現狀態轉變前後的差異。"
+      },
+      "形容詞": {
+        media: "A／B 雙圖對比或程度對照圖",
+        guide: "比較提問（如：『哪一個比較＿＿？』）",
+        visualTip: "透過大小、長短、冷暖、高低等對比凸顯詞義邊界。"
+      },
+      "心理／感受詞": {
+        media: "事件情境＋面部表情／肢體反應圖或短片",
+        guide: "由事件推論心情（如：『發生什麼事了？他現在心情怎麼樣？』）",
+        visualTip: "先交代觸發感受的事件背景，再呈現表情與語氣線索。"
+      },
+      "抽象動詞": {
+        media: "事件前 → 轉折 → 事件後三格序列圖或短片",
+        guide: "事件演變提問（如：『原本怎麼樣？後來發生了什麼事？』）",
+        visualTip: "把抽象歷程視覺化為可觀察的狀態變化。"
+      },
+      "副詞／時間與程度": {
+        media: "時間軸、前後對比或程度階梯圖",
+        guide: "比較時間先後、歷程長短或程度差異",
+        visualTip: "單靠一張靜態圖往往不足，建議搭配時間或程度對照。"
+      },
+      "功能詞／連接詞": {
+        media: "條件→結果或兩事件關聯情境圖／短片",
+        guide: "情境推論與句意比較（如：『如果＿＿，會怎麼樣？』）",
+        visualTip: "呈現兩個事件之間的邏輯關係，而非孤立物件。"
+      }
+    };
+
+    function updateStrategyPreview() {
+      const type = document.getElementById("vocabType").value;
+      const info = STRATEGY_MAP[type];
+      document.getElementById("strategyBox").innerHTML =
+        `<strong>建議表徵：</strong>${info.media}<br>` +
+        `<strong>課堂引導：</strong>${info.guide}<br>` +
+        `<strong>設計要點：</strong>${info.visualTip}`;
+    }
+
+    function toggleChip(btn) {
+      btn.classList.toggle("active");
+      generatePrompt();
+    }
+
+    function getSelectedMedia() {
+      const active = Array.from(document.querySelectorAll("#mediaChips .chip-btn.active"))
+        .map(el => el.dataset.val);
+      return active.length ? active.join("、") : "單張示意圖（靜態表徵圖）";
+    }
+
+    function applyPreset(vocab, type, level, sentence, noteHint) {
+      document.getElementById("vocab").value = vocab;
+      document.getElementById("vocabType").value = type;
+      document.getElementById("level").value = level;
+      document.getElementById("exampleSentence").value = sentence;
+      updateStrategyPreview();
+      generatePrompt();
+      showToast(`已載入「${vocab}」（${type}）範例`);
+    }
+
+    function generatePrompt() {
+      const vocab = (document.getElementById("vocab").value || "").trim() || "[目標生詞]";
+      const level = document.getElementById("level").value;
+      const vocabType = document.getElementById("vocabType").value;
+      const info = STRATEGY_MAP[vocabType];
+      const sentence = (document.getElementById("exampleSentence").value || "").trim() || "（未提供，請依程度設計簡短例句）";
+      const knownVocab = (document.getElementById("knownVocab").value || "").trim() || "（未指定，請使用符合該程度之常見詞彙）";
+      const mediaList = getSelectedMedia();
+      const visualStyle = document.getElementById("visualStyle").value;
+      const aspectRatio = document.getElementById("aspectRatio").value;
+      const extraNotes = (document.getElementById("extraNotes").value || "").trim();
+
+      const prompt = `# 角色設定（Role）
+你是一位資深的對外華語教師與多媒體教學設計師，擅長為華語學習者設計符合「聚焦」與「降低認知負荷」原則的視覺表徵圖與短影音腳本。
+
+# 核心任務（Task）
+針對目標生詞「${vocab}」，規劃並產出可用於華語課堂的【生詞示意表徵圖／影片生成提示詞】與教學引導搭配建議。
+
+# 教學資訊
+- 目標生詞：${vocab}
+- 詞性與語意類型：${vocabType}（參考策略：${info.media}；引導方向：${info.guide}）
+- 學習者程度：${level}
+- 課本／課堂例句：${sentence}
+- 已學／複習詞彙：${knownVocab}
+- 需求表徵形式：${mediaList}
+- 視覺風格：${visualStyle}
+- 畫面比例：${aspectRatio}
+${extraNotes ? `- 額外要求：${extraNotes}` : ""}
+
+# 輸出規範與格式要求（Format & Constraints）
+1. **表徵策略說明**：簡述為何「${vocab}」適合採用上述表徵方式，以及如何避免學生死記翻譯或被過多視覺細節干擾。
+2. **AI 生圖提示詞（Image Prompts）**：針對勾選的靜態圖／多格圖需求，提供可直接貼入生圖工具的英文與中文畫面描述（包含主體、動作／狀態、構圖、光線與「無文字／無注音拼音干擾」等負面提示要點）。
+3. **AI 生影片提示詞／分鏡腳本（Video Prompt & Shot List）**：若勾選短影音，提供 5–10 秒內可呈現語意變化的鏡頭動作描述與畫面轉場重點。
+4. **課堂引導問句與例句對照**：提供 1–2 句「先看圖、後出詞」的教師引導問句，並檢核例句是否精簡、符合程度（初級建議詞組或短句不超過 12 字，聚焦生詞位置與搭配）。`;
+
+      document.getElementById("promptOutput").value = prompt;
+    }
+
+    function copyPrompt() {
+      const textarea = document.getElementById("promptOutput");
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      navigator.clipboard.writeText(textarea.value).then(() => {
+        showToast("已複製提示詞到剪貼簿！");
+      }).catch(() => {
+        document.execCommand("copy");
+        showToast("已複製提示詞到剪貼簿！");
+      });
+    }
+
+    function resetForm() {
+      document.getElementById("vocab").value = "";
+      document.getElementById("exampleSentence").value = "";
+      document.getElementById("knownVocab").value = "";
+      document.getElementById("extraNotes").value = "";
+      document.querySelectorAll("#mediaChips .chip-btn").forEach(btn => btn.classList.add("active"));
+      updateStrategyPreview();
+      generatePrompt();
+      showToast("已重設欄位");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("statusToast");
+      el.textContent = msg;
+      setTimeout(() => {
+        if (el.textContent === msg) el.textContent = "";
+      }, 2500);
+    }
+
+    updateStrategyPreview();
+    generatePrompt();
+  </script>
+</body>
+</html>

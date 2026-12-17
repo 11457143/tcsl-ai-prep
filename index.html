@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 輔助華語備課系統入口</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1e3a8a;
+      --primary-soft: #eff6ff;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --border: #d8dee9;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --radius: 14px;
+      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a 0%, #0f766e 100%);
+      color: #fff;
+      padding: 34px 24px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    header p {
+      margin: 0 auto;
+      max-width: 720px;
+      font-size: 0.96rem;
+      opacity: 0.92;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 28px auto 56px;
+      padding: 0 20px;
+    }
+
+    .section-title {
+      margin: 26px 0 14px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #0f172a;
+      border-left: 4px solid var(--primary);
+      padding-left: 12px;
+    }
+
+    .section-title.adv {
+      border-left-color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 16px;
+    }
+
+    .tool-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      text-decoration: none;
+      color: var(--text);
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .tool-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--primary);
+      box-shadow: 0 8px 22px rgba(30, 58, 138, 0.12);
+    }
+
+    .tool-tag {
+      display: inline-block;
+      align-self: flex-start;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    .tool-card.adv-card:hover {
+      border-color: var(--accent);
+    }
+
+    .tool-card.adv-card .tool-tag {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .tool-name {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .tool-desc {
+      margin: 0 0 14px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .tool-cta {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .tool-card.adv-card .tool-cta {
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AI 輔助華語備課系統入口</h1>
+    <p>整合生詞簡報、語法點簡報、視覺表徵、教材比對、資訊差工作單、形近字辨析、偏誤鷹架與跨文化語用小劇場工具</p>
+  </header>
+
+  <main class="container">
+    <h2 class="section-title">基礎必備 5 項工具</h2>
+    <div class="grid">
+      <a class="tool-card" href="vocab-slides.html">
+        <div>
+          <span class="tool-tag">工具 01</span>
+          <h3 class="tool-name">生詞簡報製作提示詞生成器</h3>
+          <p class="tool-desc">依五階段教學法與字數限制，生成生詞投影片文字稿提示詞。</p>
+        </div>
+        <span class="tool-cta">前往使用 →</span>
+      </a>
+
+      <a class="tool-card" href="grammar-slides.html">
+        <div>
+          <span class="tool-tag">工具 02</span>
+          <h3 class="tool-name">語法點簡報製作提示詞生成器</h3>
+          <p class="tool-desc">以單一 Pattern 逐一推進與四階段架構，產出語法簡報腳本提示詞。</p>
+        </div>
+        <span class="tool-cta">前往使用 →</span>
+      </a>
+
+      <a class="tool-card" href="vocab-visual.html">
+        <div>
+          <span class="tool-tag">工具 03</span>
+          <h3 class="tool-name">生詞示意表徵圖／影片生成器</h3>
+          <p class="tool-desc">依詞性與語意類型，生成生詞示意圖、多格圖或短影音提示詞。</p>
+        </div>
+        <span class="tool-cta">前往使用 →</span>
+      </a>
+
+      <a class="tool-card" href="vocab-checker.html">
+        <div>
+          <span class="tool-tag">工具 04</span>
+          <h3 class="tool-name">教材比對資料庫（國教院等級比對連結）</h3>
+          <p class="tool-desc">比對課次詞彙與自訂詞表，並提供國教院語料庫查詢連結。</p>
+        </div>
+        <span class="tool-cta">前往使用 →</span>
+      </a>
+
+      <a class="tool-card" href="info-gap.html">
+        <div>
+          <span class="tool-tag">工具 05</span>
+          <h3 class="tool-name">Information Gap（資訊差）工作單生成器</h3>
+          <p class="tool-desc">建立雙人互補資訊差工作單與教師解答／引導檢核表。</p>
+        </div>
+        <span class="tool-cta">前往使用 →</span>
+      </a>
+    </div>
+
+    <h2 class="section-title adv">進階教學工具（3 項）</h2>
+    <div class="grid">
+      <a class="tool-card adv-card" href="hanzi-discriminator.html">
+        <div>
+          <span class="tool-tag">工具 06</span>
+          <h3 class="tool-name">漢字形近字辨析與隨堂練習生成器</h3>
+          <p class="tool-desc">拆解易混字部件與視覺差異，生成隨堂辨析題與延伸提示詞。</p>
+        </div>
+        <span class="tool-cta">前往使用 →</span>
+      </a>
+
+      <a class="tool-card adv-card" href="error-scaffolding.html">
+        <div>
+          <span class="tool-tag">工具 07</span>
+          <h3 class="tool-name">華語偏誤診斷與鷹架式回饋生成器</h3>
+          <p class="tool-desc">針對學生偏誤提供低術語、高引導的課堂提問與分析提示詞。</p>
+        </div>
+        <span class="tool-cta">前往使用 →</span>
+      </a>
+
+      <a class="tool-card adv-card" href="pragmatic-roleplay.html">
+        <div>
+          <span class="tool-tag">工具 08</span>
+          <h3 class="tool-name">跨文化情境與語用雷區小劇場生成器</h3>
+          <p class="tool-desc">產出語氣對照、文化提醒、雙人角色扮演卡與延伸對話提示詞。</p>
+        </div>
+        <span class="tool-cta">前往使用 →</span>
+      </a>
+    </div>
+  </main>
+</body>
+</html>
