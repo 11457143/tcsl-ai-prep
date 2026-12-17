@@ -371,7 +371,6 @@
     </header>
 
     <div class="grid-main">
-      <!-- 左側：參數設定區 -->
       <div>
         <div class="card">
           <div class="card-title">
@@ -489,7 +488,6 @@
         </div>
       </div>
 
-      <!-- 右側：提示詞輸出與五階段說明區 -->
       <div>
         <div class="card">
           <div class="card-title">
@@ -588,7 +586,7 @@
 
       if (example.length > maxLen) {
         warningEl.style.display = "block";
-        warningEl.textContent = `提醒：目前課本例句共 ${example.length} 個字（含標點），超過「${level}」建議單句／詞組上限 ${maxLen} 字（若搭配複習語法點可酌情放寬，但生成例句仍請嚴格控管長度）。`;
+        warningEl.textContent = "提醒：目前課本例句共 " + example.length + " 個字（含標點），超過「" + level + "」建議單句／詞組上限 " + maxLen + " 字（若搭配複習語法點可酌情放寬，但生成例句仍請嚴格控管長度）。";
       } else {
         warningEl.style.display = "none";
       }
@@ -640,7 +638,7 @@
         rules.push("- **滾動複習原則**：例句與引導盡量搭配學生已學詞彙或已學語法點；搭配複習詞彙時可用詞組或短句，搭配複習語法點時句子可適度拉長以展現結構。");
       }
       if (rPhrase) {
-        rules.push(`- **例句形式與字數上限**：以「詞組」或「短句」為主，${level}例句原則上不超過 ${maxChars}（若為複習語法點之示範句，也需保持精簡易懂）。`);
+        rules.push("- **例句形式與字數上限**：以「詞組」或「短句」為主，" + level + "例句原則上不超過 " + maxChars + "（若為複習語法點之示範句，也需保持精簡易懂）。");
       }
       if (rNoDecor) {
         rules.push("- **聚焦核心、不加贅字**：避免堆砌無關修飾詞或複雜從句，以免轉移學生對目標生詞與構句的注意力。");
@@ -653,65 +651,63 @@
       }
 
       const extraSection = extraNotes
-        ? `
-# 補充要求
-- ${extraNotes}`
+        ? "\n# 補充要求\n- " + extraNotes
         : "";
 
-      const promptText = `# 角色設定
-你是一位經驗豐富的華語文教師與數位教學簡報設計者，擅長為非母語華語學習者設計清楚、有鷹架、重語意理解與語法搭配的課堂生詞簡報。
-
-# 教學輸入資料
-- **目標生詞**：${word}
-- **詞類／語意參考**：${posHint}
-- **學生程度**：${level}
-- **課本例句**：${example}
-- **已學詞彙（滾動複習）**：${vocab}
-- **已學語法點（滾動複習）**：${grammar}
-- **投影片頁數配置**：${slideMode}
-
-# 核心教學五階段設計要求
-請圍繞目標生詞「${word}」，規劃並產出完整的生詞簡報文字稿，涵蓋以下五個教學階段（投影片頁數可依「${slideMode}」彈性安排，不一定要五階段各一張，但五階段邏輯必須完整）：
-1. **呈現（Presentation）**：讓學生先看到／聽到／感受到情境或動作，先建立語意線索，不急著丟出死板定義。
-2. **引導理解（Comprehension / Guided Discovery）**：透過提問、對比、動作或情境推論，引導學生自己推敲「${word}」的意思與用法。
-3. **操練（Practice）**：設計控制性或半控制性練習，強化「${word}」的語法位置、搭配詞組與短句結構。
-4. **應用（Production / Application）**：設計貼近真實生活的簡短情境或互動任務，讓學生實際運用「${word}」。
-5. **延伸（Extension）**：提供語用提醒、常見搭配擴展、相近詞／反義詞對比或與課本例句／語法點的連結。
-
-# 例句與簡報撰寫規範
-${rules.join("
-")}
-${extraSection}
-
-# 輸出格式要求
-請依序輸出：
-1. **投影片架構總覽**（說明共幾頁、各頁對應的教學階段與設計理由）。
-2. **逐頁投影片文字稿**，每頁清楚列出：
-   - **頁碼與階段**
-   - **投影片畫面文字／結構**（含詞組或短句例句）
-   - **圖片／影片生成 Prompt（僅文字提示詞與呈現建議）**
-   - **教師指導語**（含引導問句與預期學生回應）`;
+      const promptText = [
+        "# 角色設定",
+        "你是一位經驗豐富的華語文教師與數位教學簡報設計者，擅長為非母語華語學習者設計清楚、有鷹架、重語意理解與語法搭配的課堂生詞簡報。",
+        "",
+        "# 教學輸入資料",
+        "- **目標生詞**：" + word,
+        "- **詞類／語意參考**：" + posHint,
+        "- **學生程度**：" + level,
+        "- **課本例句**：" + example,
+        "- **已學詞彙（滾動複習）**：" + vocab,
+        "- **已學語法點（滾動複習）**：" + grammar,
+        "- **投影片頁數配置**：" + slideMode,
+        "",
+        "# 核心教學五階段設計要求",
+        "請圍繞目標生詞「" + word + "」，規劃並產出完整的生詞簡報文字稿，涵蓋以下五個教學階段（投影片頁數可依「" + slideMode + "」彈性安排，不一定要五階段各一張，但五階段邏輯必須完整）：",
+        "1. **呈現（Presentation）**：讓學生先看到／聽到／感受到情境或動作，先建立語意線索，不急著丟出死板定義。",
+        "2. **引導理解（Comprehension / Guided Discovery）**：透過提問、對比、動作或情境推論，引導學生自己推敲「" + word + "」的意思與用法。",
+        "3. **操練（Practice）**：設計控制性或半控制性練習，強化「" + word + "」的語法位置、搭配詞組與短句結構。",
+        "4. **應用（Production / Application）**：設計貼近真實生活的簡短情境或互動任務，讓學生實際運用「" + word + "」。",
+        "5. **延伸（Extension）**：提供語用提醒、常見搭配擴展、相近詞／反義詞對比或與課本例句／語法點的連結。",
+        "",
+        "# 例句與簡報撰寫規範",
+        rules.join("\n") + extraSection,
+        "",
+        "# 輸出格式要求",
+        "請依序輸出：",
+        "1. **投影片架構總覽**（說明共幾頁、各頁對應的教學階段與設計理由）。",
+        "2. **逐頁投影片文字稿**，每頁清楚列出：",
+        "   - **頁碼與階段**",
+        "   - **投影片畫面文字／結構**（含詞組或短句例句）",
+        "   - **圖片／影片生成 Prompt（僅文字提示詞與呈現建議）**",
+        "   - **教師指導語**（含引導問句與預期學生回應）"
+      ].join("\n");
 
       document.getElementById("promptOutput").value = promptText;
-      document.getElementById("statusBadge").textContent = `已更新（生詞：${word}）`;
+      document.getElementById("statusBadge").textContent = "已更新（生詞：" + word + "）";
     }
 
     function copyPrompt() {
       const output = document.getElementById("promptOutput");
       output.select();
       output.setSelectionRange(0, output.value.length);
-      navigator.clipboard.writeText(output.value).then(() => {
+      navigator.clipboard.writeText(output.value).then(function() {
         const btn = document.getElementById("copyBtn");
         const original = btn.textContent;
         btn.textContent = "已複製！";
-        setTimeout(() => {
+        setTimeout(function() {
           btn.textContent = original;
         }, 1600);
-      }).catch(() => {
+      }).catch(function() {
         document.execCommand("copy");
         const btn = document.getElementById("copyBtn");
         btn.textContent = "已複製！";
-        setTimeout(() => {
+        setTimeout(function() {
           btn.textContent = "複製提示詞";
         }, 1600);
       });
