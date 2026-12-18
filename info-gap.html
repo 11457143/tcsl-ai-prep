@@ -1,476 +1,462 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Information Gap（資訊差）工作單生成器</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Information Gap 工作單生成器 v2</title>
   <style>
     :root {
-      --primary: #1d4ed8;
-      --primary-hover: #1e40af;
-      --primary-soft: #eff6ff;
+      --primary: #1e3a8a;
       --accent: #0f766e;
-      --accent-soft: #f0fdfa;
       --bg: #f4f6f9;
       --card: #ffffff;
-      --border: #d8dee9;
+      --border: #cbd5e1;
       --text: #1f2937;
-      --muted: #6b7280;
-      --danger: #dc2626;
-      --warning-bg: #fffbeb;
-      --warning-border: #f59e0b;
-      --gap-bg: #fef9c3;
-      --radius: 10px;
-      --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --muted: #64748b;
+      --gap: #fef9c3;
     }
-
-    * {
-      box-sizing: border-box;
-    }
-
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.55;
     }
-
     header {
       background: linear-gradient(135deg, #1e3a8a 0%, #0f766e 100%);
       color: #fff;
-      padding: 20px 28px;
-      box-shadow: var(--shadow);
+      padding: 18px 24px;
     }
-
-    header h1 {
-      margin: 0 0 6px 0;
-      font-size: 1.45rem;
-      letter-spacing: 0.5px;
-    }
-
-    header p {
-      margin: 0;
-      font-size: 0.92rem;
-      opacity: 0.92;
-    }
-
-    .top-bar {
-      max-width: 1380px;
-      margin: 16px auto 0;
-      padding: 0 20px;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .tabs {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .tab-btn {
-      border: 1px solid var(--border);
-      background: var(--card);
-      color: var(--text);
-      padding: 8px 16px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.92rem;
-      transition: all 0.15s ease;
-    }
-
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-
-    .action-group {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    button {
-      font-family: inherit;
-      cursor: pointer;
-      border-radius: 7px;
-      border: 1px solid transparent;
-      padding: 8px 14px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      transition: all 0.15s ease;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #fff;
-    }
-    .btn-primary:hover { background: var(--primary-hover); }
-
-    .btn-accent {
-      background: var(--accent);
-      color: #fff;
-    }
-    .btn-accent:hover { opacity: 0.92; }
-
-    .btn-secondary {
-      background: #fff;
-      color: var(--text);
-      border-color: var(--border);
-    }
-    .btn-secondary:hover { background: #f9fafb; }
-
-    .btn-danger {
-      background: #fff;
-      color: var(--danger);
-      border-color: #fecaca;
-      padding: 5px 10px;
-      font-size: 0.82rem;
-    }
-    .btn-danger:hover { background: #fef2f2; }
-
-    .main-grid {
-      max-width: 1380px;
-      margin: 14px auto 40px;
-      padding: 0 20px;
+    header h1 { margin: 0 0 4px 0; font-size: 1.35rem; }
+    header p { margin: 0; font-size: 0.9rem; opacity: 0.92; }
+    .wrap {
+      max-width: 1280px;
+      margin: 18px auto 40px;
+      padding: 0 18px;
       display: grid;
-      grid-template-columns: 470px 1fr;
-      gap: 20px;
+      grid-template-columns: 420px 1fr;
+      gap: 18px;
       align-items: start;
     }
-
-    @media (max-width: 1050px) {
-      .main-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .panel {
+    @media (max-width: 980px) { .wrap { grid-template-columns: 1fr; } }
+    .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px 20px;
-      box-shadow: var(--shadow);
-      margin-bottom: 16px;
+      border-radius: 10px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.05);
     }
-
-    .panel h2 {
-      margin: 0 0 12px 0;
-      font-size: 1.08rem;
+    .card h2 {
+      margin: 0 0 10px 0;
+      font-size: 1.02rem;
       border-left: 4px solid var(--primary);
-      padding-left: 10px;
+      padding-left: 8px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
     }
-
-    .form-group {
-      margin-bottom: 12px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.86rem;
-      font-weight: 600;
-      margin-bottom: 5px;
-      color: #374151;
-    }
-
-    input[type="text"],
-    select,
-    textarea {
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin: 8px 0 4px; color: #334155; }
+    input, select, textarea {
       width: 100%;
+      padding: 7px 9px;
       border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 8px 10px;
+      border-radius: 6px;
       font-family: inherit;
       font-size: 0.9rem;
       background: #fff;
-      color: var(--text);
     }
-
-    textarea {
-      min-height: 70px;
-      resize: vertical;
-    }
-
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .type-cards {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .type-card {
-      border: 1.5px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 10px;
-      cursor: pointer;
-      background: #fafafa;
-      transition: all 0.15s ease;
-    }
-
-    .type-card:hover {
-      border-color: #93c5fd;
-      background: var(--primary-soft);
-    }
-
-    .type-card.active {
-      border-color: var(--primary);
-      background: var(--primary-soft);
-    }
-
-    .type-card .title {
-      font-weight: 700;
-      font-size: 0.9rem;
-      color: #1e3a8a;
-    }
-
-    .type-card .desc {
-      font-size: 0.78rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .editor-table-wrap {
-      overflow-x: auto;
-      margin-top: 8px;
-    }
-
-    table.edit-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.85rem;
-    }
-
-    table.edit-table th,
-    table.edit-table td {
-      border: 1px solid var(--border);
-      padding: 6px;
-      text-align: left;
-      vertical-align: middle;
-    }
-
-    table.edit-table th {
-      background: #f3f4f6;
-      font-weight: 700;
-    }
-
-    table.edit-table input {
-      padding: 5px 7px;
-      font-size: 0.84rem;
-    }
-
-    .checklist-box {
-      background: var(--warning-bg);
-      border: 1px solid var(--warning-border);
-      border-radius: 8px;
-      padding: 12px 14px;
-      font-size: 0.84rem;
-    }
-
-    .checklist-box h3 {
-      margin: 0 0 6px 0;
-      font-size: 0.92rem;
-      color: #92400e;
-    }
-
-    .check-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 7px;
-      margin-bottom: 5px;
-    }
-
-    .check-item input {
-      margin-top: 3px;
-    }
-
-    .preview-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .view-mode-btns {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .view-mode-btns button.active {
-      background: var(--accent);
+    textarea { min-height: 64px; resize: vertical; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    button {
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--primary);
+      background: var(--primary);
       color: #fff;
-      border-color: var(--accent);
-    }
-
-    .worksheet-sheet {
-      border: 1.5px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 20px 22px;
-      background: #fff;
-      margin-bottom: 18px;
-    }
-
-    .sheet-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      border-bottom: 2px solid #1e3a8a;
-      padding-bottom: 8px;
-      margin-bottom: 12px;
-    }
-
-    .sheet-badge {
-      display: inline-block;
-      background: #1e3a8a;
-      color: #fff;
-      font-weight: 700;
-      padding: 2px 10px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      margin-right: 8px;
-    }
-
-    .sheet-badge.b-badge {
-      background: #0f766e;
-    }
-
-    .sheet-badge.ans-badge {
-      background: #7c2d12;
-    }
-
-    .meta-line {
-      font-size: 0.86rem;
-      color: #4b5563;
-    }
-
-    .instruction-box {
-      background: #f8fafc;
-      border-left: 4px solid #3b82f6;
-      padding: 10px 14px;
-      border-radius: 0 6px 6px 0;
-      margin-bottom: 14px;
-      font-size: 0.9rem;
-    }
-
-    .support-box {
-      background: var(--accent-soft);
-      border: 1px solid #99f6e4;
-      border-radius: 7px;
-      padding: 10px 14px;
-      margin-top: 14px;
-      font-size: 0.88rem;
-    }
-
-    table.ws-table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 10px 0;
-      font-size: 0.92rem;
-    }
-
-    table.ws-table th,
-    table.ws-table td {
-      border: 1px solid #64748b;
-      padding: 8px 10px;
-      text-align: left;
-    }
-
-    table.ws-table th {
-      background: #e2e8f0;
-      color: #0f172a;
-    }
-
-    .blank-slot {
-      display: inline-block;
-      min-width: 90px;
-      border-bottom: 1.5px solid #334155;
-      color: transparent;
-      user-select: none;
-    }
-
-    .gap-highlight {
-      background: var(--gap-bg);
-      padding: 2px 6px;
-      border-radius: 4px;
       font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
     }
-
-    .puzzle-card {
-      border: 1px solid #94a3b8;
+    button:hover { opacity: 0.92; }
+    button.sec { background: #fff; color: var(--text); border-color: var(--border); }
+    button.accent { background: var(--accent); border-color: var(--accent); }
+    button.danger { background: #fff; color: #b91c1c; border-color: #fca5a5; padding: 4px 8px; font-size: 0.8rem; }
+    table.edit-tbl { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 6px; }
+    table.edit-tbl th, table.edit-tbl td { border: 1px solid var(--border); padding: 4px; }
+    table.edit-tbl th { background: #f1f5f9; }
+    table.edit-tbl input { padding: 4px 6px; font-size: 0.82rem; }
+    .sheet {
+      border: 1.5px solid #94a3b8;
       border-radius: 8px;
-      padding: 10px 14px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--primary);
+      padding-bottom: 6px;
       margin-bottom: 10px;
-      background: #fcfcfd;
     }
-
-    .role-card {
-      border: 1.5px dashed #0f766e;
-      border-radius: 8px;
-      padding: 12px 14px;
-      margin-bottom: 12px;
-      background: #f0fdfa;
-    }
-
-    .prompt-output {
-      width: 100%;
-      min-height: 440px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.85rem;
-      line-height: 1.55;
-      background: #0f172a;
-      color: #e2e8f0;
-      padding: 16px;
-      border-radius: 8px;
-      border: 1px solid #334155;
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 22px;
-      right: 22px;
-      background: #111827;
+    .badge {
+      display: inline-block;
+      background: var(--primary);
       color: #fff;
-      padding: 10px 16px;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      box-shadow: 0 6px 18px rgba(0,0,0,0.2);
-      opacity: 0;
-      transform: translateY(10px);
-      transition: all 0.2s ease;
-      pointer-events: none;
-      z-index: 999;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-right: 6px;
     }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
+    .badge.b { background: var(--accent); }
+    .badge.ans { background: #9a3412; }
+    table.ws { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: 0.9rem; }
+    table.ws th, table.ws td { border: 1px solid #64748b; padding: 7px 9px; text-align: left; }
+    table.ws th { background: #e2e8f0; }
+    .blank { display: inline-block; min-width: 84px; border-bottom: 1.5px solid #334155; color: transparent; user-select: none; }
+    .hl { background: var(--gap); padding: 1px 5px; border-radius: 3px; font-weight: 600; }
+    .note { background: #f8fafc; border-left: 3px solid #3b82f6; padding: 8px 12px; font-size: 0.88rem; margin-bottom: 10px; }
+    .support { background: #f0fdfa; border: 1px solid #99f6e4; padding: 8px 12px; border-radius: 6px; font-size: 0.86rem; margin-top: 8px; }
+    .err { display: none; background: #fef2f2; color: #991b1b; border: 1px solid #fca5a5; padding: 12px; margin: 14px 18px; border-radius: 8px; white-space: pre-wrap; }
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
+      padding: 9px 14px; border-radius: 7px; font-size: 0.86rem; opacity: 0; transition: opacity 0.2s; pointer-events: none;
     }
-
+    .toast.show { opacity: 1; }
+    .prompt-box { width: 100%; min-height: 220px; font-family: ui-monospace, Consolas, monospace; font-size: 0.82rem; background: #0f172a; color: #e2e8f0; padding: 12px; border-radius: 7px; }
     @media print {
-      header, .top-bar, .left-col, .preview-toolbar, .no-print {
-        display: none !important;
+      header, .left-col, .no-print, .toast { display: none !important; }
+      body { background: #fff; }
+      .wrap { display: block; margin: 0; padding: 0; }
+      .card { border: none; box-shadow: none; padding: 0; }
+      .sheet { page-break-after: always; }
+      .sheet:last-child { page-break-after: auto; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Information Gap（資訊差）工作單生成器 v2</h1>
+    <p>支援可逆「自動互補挖空／還原初始」、自訂母表、台灣美食範例、列印 PDF 與 AI Prompt 匯出</p>
+  </header>
+
+  <div id="errBox" class="err"></div>
+
+  <div class="wrap">
+    <div class="left-col">
+      <div class="card">
+        <h2>基本設定</h2>
+        <label>預設範例</label>
+        <select id="presetSelect">
+          <option value="shopping">購物與付款（買東西／價格／付款）</option>
+          <option value="taiwan_food">第一冊第五課：台灣美食大調查（店名／小吃／價格／時間）</option>
+        </select>
+
+        <label>工作單標題</label>
+        <input id="titleInput" type="text" value="資訊落差活動：買東西與付款">
+
+        <label>程度／班級</label>
+        <input id="levelInput" type="text" value="初級華語">
+
+        <label>句型／語言支援</label>
+        <input id="supportInput" type="text" value="「在哪裡買？」「多少錢？」「用什麼付錢？」">
+
+        <label>任務說明</label>
+        <textarea id="instInput">請不要看同伴的工作單。兩人輪流問問題、聽回答並確認，把各自缺少的資料填滿。</textarea>
+
+        <label>共同延伸任務（選填）</label>
+        <input id="jointInput" type="text" value="問完後討論：哪一項最划算？為什麼？">
+
+        <div class="btn-row">
+          <button id="toggleGapBtn" type="button">切換互補挖空</button>
+          <button id="resetBtn" class="sec" type="button">還原初始格式</button>
+          <button id="printBtn" class="accent" type="button">列印 / 存 PDF</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>
+          <span>母表資料編輯</span>
+          <button id="addRowBtn" class="sec" type="button" style="padding:3px 9px;font-size:0.8rem;">+ 新增列</button>
+        </h2>
+        <div id="editorWrap"></div>
+      </div>
+
+      <div class="card no-print">
+        <h2>
+          <span>AI 提示詞（Prompt）</span>
+          <button id="copyPromptBtn" class="accent" type="button" style="padding:3px 9px;font-size:0.8rem;">複製</button>
+        </h2>
+        <textarea id="promptOut" class="prompt-box" readonly></textarea>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <div class="btn-row no-print" style="margin-top:0;margin-bottom:12px;">
+          <button class="sec" data-view="all" type="button">全部（A + B + 母表）</button>
+          <button class="sec" data-view="A" type="button">只看 A 卷</button>
+          <button class="sec" data-view="B" type="button">只看 B 卷</button>
+          <button class="sec" data-view="ANS" type="button">只看教師母表</button>
+        </div>
+        <div id="preview"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">已複製</div>
+
+  <script>
+    window.addEventListener("error", function (e) {
+      var box = document.getElementById("errBox");
+      box.style.display = "block";
+      box.textContent = "JS 錯誤：" + e.message + " (行號: " + e.lineno + ")";
+    });
+
+    var PRESETS = {
+      shopping: {
+        title: "資訊落差活動：買東西與付款",
+        level: "初級華語",
+        support: "「在哪裡買？」「多少錢？」「用什麼付錢？」",
+        instruction: "請不要看同伴的工作單。兩人輪流問問題、聽回答並確認，把各自缺少的資料填滿。",
+        joint: "問完後討論：哪一項最划算？為什麼？",
+        headers: ["地點", "商品", "價格", "付款"],
+        rows: [
+          { c0: "大買家", c1: "餅乾", c2: "20元", c3: "零用錢", hideA: [2, 3], hideB: [1] },
+          { c0: "便利商店", c1: "洗衣粉", c2: "20元", c3: "獎學金", hideA: [1], hideB: [2, 3] },
+          { c0: "傳統市場", c1: "香蕉", c2: "80元", c3: "信用卡", hideA: [2], hideB: [1, 3] }
+        ]
+      },
+      taiwan_food: {
+        title: "第一冊第五課：台灣美食大調查",
+        level: "初級華語（第一冊）",
+        support: "「一碗／一杯多少錢？」「幾點開門／關門？」「你推薦哪一家？」",
+        instruction: "請不要看同伴的工作單！A 卷缺少價格與營業時間，B 卷缺少店名與招牌小吃，請用中文問答完成表格。",
+        joint: "表格都問完以後，跟同伴討論：週末你們想去吃哪一家？為什麼？",
+        headers: ["店名", "招牌小吃", "價格", "營業時間"],
+        rows: [
+          { c0: "阿明牛肉麵", c1: "牛肉麵", c2: "一碗 160 元", c3: "11:00–20:30", hideA: [2, 3], hideB: [0, 1] },
+          { c0: "鼎豐小籠包", c1: "小籠包", c2: "一籠 140 元", c3: "10:00–21:00", hideA: [2, 3], hideB: [0, 1] },
+          { c0: "快樂茶飲", c1: "珍珠奶茶", c2: "一杯 55 元", c3: "10:30–22:00", hideA: [2, 3], hideB: [0, 1] },
+          { c0: "夜市大雞排", c1: "雞排", c2: "一份 80 元", c3: "16:00–23:30", hideA: [2, 3], hideB: [0, 1] }
+        ]
       }
-      body {
-        background: #fff;
+    };
+
+    function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+    var currentPresetKey = "shopping";
+    var snapshotRows = clone(PRESETS.shopping.rows);
+    var rows = clone(PRESETS.shopping.rows);
+    var headers = PRESETS.shopping.headers.slice();
+    var altMode = false;
+    var viewMode = "all";
+
+    function toast(msg) {
+      var el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(function () { el.classList.remove("show"); }, 1800);
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function loadPreset(key) {
+      var p = PRESETS[key];
+      if (!p) return;
+      currentPresetKey = key;
+      document.getElementById("titleInput").value = p.title;
+      document.getElementById("levelInput").value = p.level;
+      document.getElementById("supportInput").value = p.support;
+      document.getElementById("instInput").value = p.instruction;
+      document.getElementById("jointInput").value = p.joint;
+      headers = p.headers.slice();
+      snapshotRows = clone(p.rows);
+      rows = clone(p.rows);
+      altMode = false;
+      document.getElementById("toggleGapBtn").textContent = "切換互補挖空";
+      renderAll();
+    }
+
+    function renderEditor() {
+      var html = '<table class="edit-tbl"><thead><tr>';
+      headers.forEach(function (h, i) {
+        html += '<th><input data-h="' + i + '" value="' + esc(h) + '"></th>';
+      });
+      html += '<th>刪</th></tr></thead><tbody>';
+      rows.forEach(function (r, ri) {
+        html += '<tr>';
+        for (var ci = 0; ci < 4; ci++) {
+          html += '<td><input data-r="' + ri + '" data-c="' + ci + '" value="' + esc(r["c" + ci]) + '"></td>';
+        }
+        html += '<td><button type="button" class="danger" data-del="' + ri + '">×</button></td></tr>';
+      });
+      html += '</tbody></table>';
+      document.getElementById("editorWrap").innerHTML = html;
+
+      document.querySelectorAll("#editorWrap input[data-h]").forEach(function (inp) {
+        inp.addEventListener("input", function () {
+          headers[Number(inp.dataset.h)] = inp.value;
+          renderPreview();
+          updatePrompt();
+        });
+      });
+      document.querySelectorAll("#editorWrap input[data-r]").forEach(function (inp) {
+        inp.addEventListener("input", function () {
+          var ri = Number(inp.dataset.r), ci = Number(inp.dataset.c);
+          rows[ri]["c" + ci] = inp.value;
+          snapshotRows = clone(rows);
+          renderPreview();
+          updatePrompt();
+        });
+      });
+      document.querySelectorAll("#editorWrap button[data-del]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var ri = Number(btn.dataset.del);
+          rows.splice(ri, 1);
+          snapshotRows = clone(rows);
+          renderAll();
+        });
+      });
+    }
+
+    function buildSheet(mode) {
+      var title = document.getElementById("titleInput").value;
+      var level = document.getElementById("levelInput").value;
+      var support = document.getElementById("supportInput").value;
+      var inst = document.getElementById("instInput").value;
+      var joint = document.getElementById("jointInput").value;
+
+      var badgeClass = mode === "B" ? "b" : mode === "ANS" ? "ans" : "";
+      var badgeText = mode === "A" ? "A 卷" : mode === "B" ? "B 卷" : "教師母表／解答";
+
+      var html = '<div class="sheet"><div class="sheet-head"><div><span class="badge ' + badgeClass + '">' + badgeText +
+        '</span><strong>' + esc(title) + '</strong></div><div style="font-size:0.84rem;color:#475569;">' + esc(level) +
+        (mode === "ANS" ? "" : " ｜ 姓名：＿＿＿＿") + '</div></div>';
+      html += '<div class="note">' + esc(mode === "ANS" ? "黃底為學生需透過資訊交換補齊的欄位。" : inst) + '</div>';
+      html += '<table class="ws"><thead><tr>';
+      headers.forEach(function (h) { html += '<th>' + esc(h) + '</th>'; });
+      html += '</tr></thead><tbody>';
+
+      rows.forEach(function (r) {
+        html += '<tr>';
+        for (var ci = 0; ci < 4; ci++) {
+          var val = esc(r["c" + ci]);
+          var hidden = (mode === "A" && r.hideA.indexOf(ci) > -1) || (mode === "B" && r.hideB.indexOf(ci) > -1);
+          if (mode === "ANS") {
+            var marked = (r.hideA.indexOf(ci) > -1 || r.hideB.indexOf(ci) > -1);
+            html += '<td>' + (marked ? '<span class="hl">' + val + '</span>' : val) + '</td>';
+          } else {
+            html += '<td>' + (hidden ? '<span class="blank">＿＿＿＿</span>' : val) + '</td>';
+          }
+        }
+        html += '</tr>';
+      });
+      html += '</tbody></table>';
+
+      if (mode !== "ANS") {
+        if (support) html += '<div class="support"><strong>句型支援：</strong>' + esc(support) + '</div>';
+        if (joint) html += '<div class="support" style="background:#eff6ff;border-color:#bfdbfe;margin-top:6px;"><strong>共同任務：</strong>' + esc(joint) + '</div>';
       }
-      .main-grid {
-        display: block;
+      html += '</div>';
+      return html;
+    }
+
+    function renderPreview() {
+      var out = [];
+      if (viewMode === "all" || viewMode === "A") out.push(buildSheet("A"));
+      if (viewMode === "all" || viewMode === "B") out.push(buildSheet("B"));
+      if (viewMode === "all" || viewMode === "ANS") out.push(buildSheet("ANS"));
+      document.getElementById("preview").innerHTML = out.join("");
+    }
+
+    function updatePrompt() {
+      var title = document.getElementById("titleInput").value;
+      var level = document.getElementById("levelInput").value;
+      var support = document.getElementById("supportInput").value;
+      var lines = rows.map(function (r, i) {
+        return (i + 1) + ". " + headers.map(function (h, ci) { return h + "：" + r["c" + ci]; }).join("／");
+      }).join("\n");
+
+      document.getElementById("promptOut").value =
+        "你是對外華語教學設計師，請依以下母表產出互補的 A/B Information Gap 工作單與教師解答：\n" +
+        "- 標題：" + title + "\n- 程度：" + level + "\n- 句型支援：" + support + "\n" +
+        "- 母表資料：\n" + lines + "\n" +
+        "- 要求：A 卷與 B 卷缺漏互補、不重複留空同一格，並附簡短問答提示與共同任務。";
+    }
+
+    function renderAll() {
+      renderEditor();
+      renderPreview();
+      updatePrompt();
+    }
+
+    document.getElementById("presetSelect").addEventListener("change", function (e) { loadPreset(e.target.value); });
+    ["titleInput", "levelInput", "supportInput", "instInput", "jointInput"].forEach(function (id) {
+      document.getElementById(id).addEventListener("input", function () { renderPreview(); updatePrompt(); });
+    });
+
+    document.getElementById("toggleGapBtn").addEventListener("click", function () {
+      altMode = !altMode;
+      if (!altMode) {
+        rows = clone(snapshotRows);
+        this.textContent = "切換互補挖空";
+        toast("已還原原本挖空配置");
+      } else {
+        rows = rows.map(function (r, i) {
+          var copy = clone(r);
+          copy.hideA = i % 2 === 0 ? [1, 2] : [3];
+          copy.hideB = i % 2 === 0 ? [3] : [1, 2];
+          return copy;
+        });
+        this.textContent = "還原原本挖空";
+        toast("已切換為交替互補挖空");
+      }
+      renderAll();
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", function () {
+      altMode = false;
+      rows = clone(snapshotRows);
+      document.getElementById("toggleGapBtn").textContent = "切換互補挖空";
+      renderAll();
+      toast("已還原初始格式");
+    });
+
+    document.getElementById("addRowBtn").addEventListener("click", function () {
+      var newRow = { c0: "新項目", c1: "內容", c2: "價格", c3: "備註", hideA: [1, 2], hideB: [3] };
+      rows.push(newRow);
+      snapshotRows = clone(rows);
+      renderAll();
+    });
+
+    document.getElementById("printBtn").addEventListener("click", function () { window.print(); });
+
+    document.getElementById("copyPromptBtn").addEventListener("click", function () {
+      var ta = document.getElementById("promptOut");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ta.value).then(function () { toast("已複製 Prompt"); });
+      } else {
+        ta.select();
+        document.execCommand("copy");
+        toast("已複製 Prompt");
+      }
+    });
+
+    document.querySelectorAll("button[data-view]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        viewMode = btn.dataset.view;
+        renderPreview();
+      });
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
